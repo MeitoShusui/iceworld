@@ -18,7 +18,7 @@ CS 1.6 tarzında, ice_world haritasında oynanan, tarayıcı tabanlı çok oyunc
 
 ## Silahlar
 
-Herkes bıçak ve tabancayla doğar (T: Glock, CT: USP). Haritanın ortasında, yerde AK-47, M4A1, AWP, MP5, M3 ve Deagle bulunur. Silahlar her raunt başında yerlerine geri gelir. Ölen oyuncunun silahı yere düşer.
+Herkes bıçak ve tabancayla doğar (T: Glock, CT: USP). Her takımın doğma noktasının önünde, yerde AK-47, M4A1, AWP, MP5, M3 ve Deagle bulunur. AK-47 ve MP5'te red dot, M4A1 ve M3'te holo nişangah vardır; sağ tıkla 1x ve 1.5x yakınlaştırılır. Silahlar her raunt başında yerlerine geri gelir. Ölen oyuncunun silahı yere düşer.
 
 ## Kontroller
 
@@ -33,7 +33,7 @@ Herkes bıçak ve tabancayla doğar (T: Glock, CT: USP). Haritanın ortasında, 
 | G | Elindeki silahı yere at |
 | E | Yerdeki silahla elindekini değiştir (boş slota otomatik alınır) |
 | Sol tık | Ateş / bıçak |
-| Sağ tık | AWP dürbünü (2 kademe) / ağır bıçak darbesi |
+| Sağ tık | Nişangah 1x → 1.5x → kapalı / AWP dürbünü / ağır bıçak darbesi |
 | R | Şarjör değiştir |
 | Tab | Skor tablosu |
 | Esc | Menü (davet linki, takım değiştirme, fare hassasiyeti) |
