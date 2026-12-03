@@ -6,32 +6,91 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden;background:#000;font-family:Verdana,Tahoma,sans-serif;color:#e8e8e8;user-select:none}
+html,body{height:100%;overflow:hidden;background:#05090d;font-family:'Segoe UI','Bahnschrift',system-ui,sans-serif;color:#e8eef3;user-select:none}
 canvas{display:block}
 .hidden{display:none!important}
-#lobby,#pause{position:fixed;inset:0;display:grid;place-items:center;z-index:20}
-#lobby{background:radial-gradient(ellipse at top,rgba(61,90,110,.85),rgba(11,18,24,.95) 70%)}
-#pause{background:rgba(5,10,14,.55);z-index:15}
-.card{width:min(440px,92vw);background:rgba(18,26,32,.94);border:1px solid #4b5d6b;padding:26px;display:flex;flex-direction:column;gap:13px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
-h1{font-size:34px;letter-spacing:4px;color:#d8eef8}h1 span{color:#7fc8ea}h1 small{font-size:14px;color:#c9a64a;letter-spacing:1px;margin-left:6px}
-h2{font-size:18px;color:#d8eef8;letter-spacing:1px}h2 span{color:#e6c46a}
-.sub{color:#8fa3b0;font-size:12px;margin-top:-6px}
-label{font-size:12px;color:#9fb1bd;display:flex;flex-direction:column;gap:6px}
-input{background:#0e1419;border:1px solid #4b5d6b;color:#fff;padding:10px;font:inherit;font-size:15px;outline:none}
-input:focus{border-color:#7fc8ea}
-input[type=range]{padding:0}
-button{background:#3b4a55;border:1px solid #6b7f8d;color:#fff;padding:11px;font:inherit;font-size:14px;cursor:pointer;letter-spacing:1px}
-button:hover{background:#4c5f6d}
-button.primary{background:#c9a64a;color:#1b1406;border-color:#e6c46a;font-weight:bold}
-button.primary:hover{background:#dcb85a}
-.teams{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.teams button.sel[data-team=T]{background:#8a5a22;border-color:#e0a050}
-.teams button.sel[data-team=CT]{background:#24477a;border-color:#6f9be0}
-.row{display:flex;gap:8px}.row input{flex:1;min-width:0}
-.or{text-align:center;color:#6c7d89;font-size:12px}
-#status{min-height:18px;font-size:13px;color:#e6c46a}
-.keys{font-size:11px;color:#8fa3b0;line-height:1.7}
-#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+button{font:inherit;cursor:pointer}
+input{font:inherit}
+
+/* ---------- MAIN MENU ---------- */
+#menu{position:fixed;inset:0;z-index:20;overflow:hidden}
+#menu::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,rgba(4,9,14,.94) 0,rgba(4,9,14,.78) 30%,rgba(4,9,14,.25) 58%,rgba(4,9,14,0) 75%),
+             radial-gradient(ellipse at 70% 120%,rgba(0,0,0,.6),transparent 60%)}
+#menu::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 220px rgba(0,0,0,.75)}
+.mleft{position:absolute;left:0;top:0;bottom:0;width:440px;padding:58px 0 34px 56px;display:flex;flex-direction:column;z-index:2}
+.logo{font-weight:800;font-size:68px;letter-spacing:7px;line-height:.95;display:flex;align-items:flex-start;gap:12px;animation:rise .7s ease-out both}
+.logo .l1{color:#fff}
+.logo .l2{background:linear-gradient(180deg,#f3fbff 10%,#8fd3ff 60%,#4f9ccc);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(120,200,255,.45))}
+.logo em{font-style:normal;font-size:14px;letter-spacing:1px;color:#1a1204;background:#f0b545;padding:3px 7px;border-radius:3px;margin-top:8px}
+.tagline{margin:14px 0 46px;color:#9fb6c6;font-size:14px;letter-spacing:3px;text-transform:uppercase;animation:rise .7s .1s ease-out both}
+#nav{display:flex;flex-direction:column;gap:6px}
+.mi{display:grid;grid-template-columns:44px 1fr;align-items:center;text-align:left;background:transparent;border:0;border-left:3px solid transparent;color:#dfe9f0;padding:12px 18px 12px 14px;width:340px;transition:all .18s;animation:rise .6s ease-out both}
+.mi:nth-child(1){animation-delay:.15s}.mi:nth-child(2){animation-delay:.2s}.mi:nth-child(3){animation-delay:.25s}.mi:nth-child(4){animation-delay:.3s}
+.mi b{font-size:13px;color:#f0b545;font-weight:600;letter-spacing:1px}
+.mi span{font-size:22px;font-weight:700;letter-spacing:3px}
+.mi small{grid-column:2;color:#7f97a8;font-size:12px;letter-spacing:1px;margin-top:2px}
+.mi:hover,.mi.on{background:linear-gradient(90deg,rgba(143,211,255,.14),rgba(143,211,255,0));border-left-color:#8fd3ff;transform:translateX(6px)}
+.mi.on span{color:#fff;text-shadow:0 0 14px rgba(143,211,255,.6)}
+.profile{margin-top:auto;width:340px;animation:rise .6s .35s ease-out both}
+.profile label{display:block;font-size:11px;letter-spacing:2px;color:#7f97a8;text-transform:uppercase;margin-bottom:6px}
+.field{width:100%;background:rgba(5,12,18,.75);border:1px solid rgba(143,211,255,.25);color:#fff;padding:11px 13px;font-size:16px;border-radius:6px;outline:none;transition:border-color .2s}
+.field:focus{border-color:#8fd3ff;box-shadow:0 0 0 3px rgba(143,211,255,.12)}
+.ver{margin-top:16px;font-size:11px;color:#55697a;letter-spacing:2px}
+.panel{position:absolute;left:470px;top:150px;width:440px;max-width:calc(100vw - 490px);padding:28px;border-radius:12px;z-index:3;
+  background:linear-gradient(180deg,rgba(14,24,33,.86),rgba(9,16,23,.9));border:1px solid rgba(143,211,255,.22);
+  box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06);backdrop-filter:blur(12px);animation:pop .25s ease-out both}
+.panel h2{font-size:22px;letter-spacing:3px;font-weight:700;margin-bottom:4px}
+.panel .sub{color:#8aa1b1;font-size:13px;margin-bottom:22px}
+.row{display:flex;gap:10px;align-items:center}
+.lbl{font-size:11px;letter-spacing:2px;color:#7f97a8;text-transform:uppercase;margin:16px 0 8px}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tbtn{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#cfdbe4;padding:13px 10px;border-radius:8px;font-weight:600;letter-spacing:1px;transition:all .15s}
+.tbtn small{display:block;font-weight:400;font-size:11px;color:#8aa1b1;margin-top:3px;letter-spacing:.5px}
+.tbtn:hover{background:rgba(255,255,255,.08)}
+.tbtn.sel[data-team=T]{background:linear-gradient(180deg,rgba(214,140,50,.35),rgba(140,80,20,.35));border-color:#e0a050;color:#fff}
+.tbtn.sel[data-team=CT]{background:linear-gradient(180deg,rgba(70,120,210,.38),rgba(30,60,130,.38));border-color:#6f9be0;color:#fff}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:3px}
+.seg button{background:transparent;border:0;color:#9fb1bd;padding:9px 4px;border-radius:6px;font-weight:600;letter-spacing:.5px}
+.seg button.on{background:#8fd3ff;color:#06121a}
+.step{display:flex;align-items:center;justify-content:space-between;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:3px}
+.step button{width:38px;height:34px;border:0;border-radius:6px;background:rgba(255,255,255,.07);color:#fff;font-size:18px}
+.step button:hover{background:rgba(255,255,255,.15)}
+.step span{font-size:18px;font-weight:700}
+.go{width:100%;margin-top:24px;border:0;border-radius:8px;padding:15px;font-size:17px;font-weight:800;letter-spacing:4px;color:#1a1204;
+  background:linear-gradient(180deg,#ffd27a,#e9a73a);box-shadow:0 10px 30px rgba(233,167,58,.25);transition:transform .12s,filter .12s}
+.go:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.go.alt{background:linear-gradient(180deg,#bfe6ff,#7cc3ee);box-shadow:0 10px 30px rgba(124,195,238,.2);color:#04131d}
+.sbtn{border:1px solid rgba(143,211,255,.35);background:rgba(143,211,255,.1);color:#dff3ff;padding:11px 16px;border-radius:8px;font-weight:700;letter-spacing:2px}
+.sbtn:hover{background:rgba(143,211,255,.2)}
+.or{text-align:center;color:#6c7f8d;font-size:12px;margin:18px 0 4px;letter-spacing:2px}
+#status{min-height:18px;font-size:13px;color:#f0c46a;margin-top:12px}
+input[type=range]{width:100%;accent-color:#8fd3ff}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:13px;color:#b9c8d2}
+.keys kbd{font-family:inherit;font-size:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-bottom-width:2px;border-radius:4px;padding:2px 7px;color:#fff;white-space:nowrap}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+@media (max-width:980px),(max-height:640px){
+  #menu{overflow-y:auto}
+  .mleft{position:relative;width:auto;padding:28px 24px 8px}
+  .logo{font-size:48px}.tagline{margin:10px 0 20px}
+  .mi{width:100%;max-width:420px;padding:8px 14px}.mi span{font-size:18px}
+  .profile{margin-top:16px;width:100%;max-width:420px}
+  .panel{position:relative;left:auto;top:auto;margin:12px 24px 30px;width:auto;max-width:520px}
+}
+
+/* ---------- PAUSE ---------- */
+#pause{position:fixed;inset:0;z-index:15;background:rgba(3,8,12,.6);display:grid;place-items:center;backdrop-filter:blur(3px)}
+#pause .panel{position:relative;left:auto;top:auto;max-width:92vw;width:460px}
+#pause .go{margin-top:18px}
+.mbtn{width:100%;margin-top:10px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:#cfdbe4;padding:11px;border-radius:8px;letter-spacing:2px;font-weight:600}
+.mbtn:hover{background:rgba(255,255,255,.1)}
+.botrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.botrow button{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#dfe9f0;padding:9px 4px;border-radius:7px;font-size:13px;font-weight:600}
+.botrow button:hover{background:rgba(255,255,255,.11)}
+
+/* ---------- HUD ---------- */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5;font-family:Verdana,Tahoma,sans-serif}
 #cross{position:absolute;left:50%;top:50%;--g:6px}
 #cross i{position:absolute;background:#5f5;box-shadow:0 0 1px #000}
 #cross .t{width:2px;height:7px;left:-1px;bottom:var(--g)}
@@ -53,23 +112,25 @@ button.primary:hover{background:#dcb85a}
 #hit::after{top:0;bottom:0;left:12px;width:2px}
 #hit.hs::before,#hit.hs::after{background:#ff4040}
 #dmgflash{position:absolute;inset:0;box-shadow:inset 0 0 140px rgba(210,0,0,.85);opacity:0;transition:opacity .45s}
-.big{color:#ffd76a;opacity:.88;font-weight:bold;font-size:30px;text-shadow:0 0 4px #000}
+.big{color:#ffd76a;opacity:.9;font-weight:bold;font-size:30px;text-shadow:0 0 4px #000}
 .big small{font-size:15px;opacity:.85}
 #hp{position:absolute;left:26px;bottom:18px}
 #hp.low{color:#ff5a4a}
 #ammo{position:absolute;right:26px;bottom:18px;text-align:right}
-#slots{position:absolute;right:26px;bottom:70px;text-align:right;font-size:13px;line-height:1.7;color:#ffd76a;text-shadow:0 0 3px #000}
+#slots{position:absolute;right:26px;bottom:74px;text-align:right;font-size:13px;line-height:1.7;color:#ffd76a;text-shadow:0 0 3px #000}
 #slots div{opacity:.45}#slots div.on{opacity:1;font-weight:bold}
 #pick{position:absolute;bottom:26%;width:100%;text-align:center;font-size:15px;color:#fff;text-shadow:0 1px 3px #000}
 #pick b{color:#ffd76a}
-#top{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:16px;align-items:center;background:rgba(0,0,0,.45);padding:6px 16px;font-size:18px}
+#top{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:16px;align-items:center;background:rgba(0,0,0,.45);padding:6px 16px;font-size:18px;border-radius:4px}
 #top .tT{color:#ffbf60}#top .tCT{color:#8fb8ff}
-#alive{font-size:12px;color:#ccc}
+#timer{font-size:18px;color:#fff;min-width:52px;text-align:center}
+#timer.low{color:#ff6a5a}
+#alive{font-size:11px;color:#bbb}
 #room{position:absolute;left:12px;top:10px;font-size:11px;color:#bcd;background:rgba(0,0,0,.35);padding:4px 8px}
-#feed{position:absolute;top:44px;right:14px;display:flex;flex-direction:column;gap:4px;align-items:flex-end;font-size:13px}
+#feed{position:absolute;top:50px;right:14px;display:flex;flex-direction:column;gap:4px;align-items:flex-end;font-size:13px}
 #feed div{background:rgba(0,0,0,.55);padding:4px 9px}
 #feed .T{color:#ffbf60}#feed .CT{color:#8fb8ff}#feed .w{color:#ddd;margin:0 6px}
-#center{position:absolute;top:26%;width:100%;text-align:center;font-size:30px;color:#fff;text-shadow:0 2px 6px #000}
+#center{position:absolute;top:24%;width:100%;text-align:center;font-size:30px;color:#fff;text-shadow:0 2px 6px #000}
 #dead{position:absolute;bottom:90px;width:100%;text-align:center;font-size:16px;color:#fff;text-shadow:0 2px 4px #000}
 #board{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,94vw);background:rgba(10,14,18,.9);border:1px solid #3a4853;padding:18px;display:grid;grid-template-columns:1fr 1fr;gap:20px;font-size:13px}
 #board h3{margin-bottom:8px;font-size:15px}
@@ -78,36 +139,92 @@ button.primary:hover{background:#dcb85a}
 #board th{color:#889;font-weight:normal;border-bottom:1px solid #333}
 #board .dead{opacity:.45}
 #board .me{background:rgba(255,255,255,.08)}
+#loading{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#05090d;color:#8fd3ff;letter-spacing:6px;font-weight:700}
 </style>
 </head>
 <body>
+<div id="loading">ICE WORLD YÜKLENİYOR…</div>
 
-<div id="lobby"><div class="card">
-  <h1>ICE<span>WORLD</span><small>1.6</small></h1>
-  <div class="sub">Tarayıcıdan, arkadaşlarınla, kurulum yok.</div>
-  <label>Takma ad <input id="name" maxlength="16" placeholder="Oyuncu"></label>
-  <div class="teams">
-    <button data-team="T">Terörist (T)</button>
-    <button data-team="CT">Anti-Terör (CT)</button>
+<div id="menu" class="hidden">
+  <div class="mleft">
+    <div class="logo"><div><span class="l1">ICE</span><br><span class="l2">WORLD</span></div><em>1.6</em></div>
+    <div class="tagline">Buz arenasında taktiksel çatışma</div>
+    <nav id="nav">
+      <button class="mi" data-p="solo"><b>01</b><span>TEK OYUNCU</span><small>Botlara karşı antrenman ve maç</small></button>
+      <button class="mi" data-p="multi"><b>02</b><span>ÇOK OYUNCULU</span><small>Oda kur ya da arkadaşına katıl</small></button>
+      <button class="mi" data-p="settings"><b>03</b><span>AYARLAR</span><small>Grafik, ses, fare</small></button>
+      <button class="mi" data-p="controls"><b>04</b><span>KONTROLLER</span><small>Tuşlar ve ipuçları</small></button>
+    </nav>
+    <div class="profile"><label>Takma ad</label><input id="name" class="field" maxlength="16" placeholder="Oyuncu"></div>
+    <div class="ver">ICE_WORLD · SÜRÜM 2.0</div>
   </div>
-  <button class="primary" id="hostBtn">ODA KUR</button>
-  <div class="or">— ya da arkadaşının odasına katıl —</div>
-  <div class="row"><input id="code" placeholder="Oda kodu (örn. k7m2p)"><button id="joinBtn">KATIL</button></div>
-  <p id="status"></p>
-</div></div>
 
-<div id="pause" class="hidden"><div class="card">
-  <h2>Oda: <span id="roomc"></span> · <span id="pcount"></span></h2>
-  <label>Davet linki (arkadaşlarına gönder)
-    <div class="row"><input id="invite" readonly><button id="copyBtn">Kopyala</button></div>
-  </label>
-  <div class="teams">
-    <button data-sw="T">T'ye geç</button>
-    <button data-sw="CT">CT'ye geç</button>
+  <div class="panel hidden" id="p-solo">
+    <h2>TEK OYUNCU</h2><div class="sub">Botlarla tam raunt maçı. Her raunt 2 dakika.</div>
+    <div class="lbl">Takımın</div>
+    <div class="teams"><button class="tbtn" data-team="T">TERÖRİST<small>Glock ile doğar</small></button><button class="tbtn" data-team="CT">ANTİ-TERÖR<small>USP ile doğar</small></button></div>
+    <div class="teams" style="margin-top:4px">
+      <div><div class="lbl">Takım arkadaşı bot</div><div class="step" data-k="ally"><button data-d="-1">−</button><span>2</span><button data-d="1">+</button></div></div>
+      <div><div class="lbl">Rakip bot</div><div class="step" data-k="enemy"><button data-d="-1">−</button><span>3</span><button data-d="1">+</button></div></div>
+    </div>
+    <div class="lbl">Zorluk</div>
+    <div class="seg" data-k="diff"><button data-v="easy">KOLAY</button><button data-v="normal">ORTA</button><button data-v="hard">ZOR</button></div>
+    <button class="go" id="soloBtn">BAŞLA</button>
   </div>
-  <label>Fare hassasiyeti: <b id="sensv"></b><input type="range" id="sens" min="0.2" max="3" step="0.05"></label>
-  <button class="primary" id="playBtn">OYNAMAK İÇİN TIKLA</button>
-  <div class="keys">WASD hareket · Boşluk zıpla · Shift yürü · Ctrl/C eğil<br>1 ana silah · 2 tabanca · 3 bıçak · Q son silah · R şarjör<br>G silahı at · E yerdeki silahla değiştir (boş slota otomatik alınır)<br>Sol tık ateş · Sağ tık nişangah: red dot/holo 1x → 1.5x (AK, M4, MP5, M3), AWP dürbün / ağır bıçak · Tab skor · Esc menü</div>
+
+  <div class="panel hidden" id="p-multi">
+    <h2>ÇOK OYUNCULU</h2><div class="sub">Oda kur, linki arkadaşlarına gönder. Kurulum yok.</div>
+    <div class="lbl">Takımın</div>
+    <div class="teams"><button class="tbtn" data-team="T">TERÖRİST<small>Glock ile doğar</small></button><button class="tbtn" data-team="CT">ANTİ-TERÖR<small>USP ile doğar</small></button></div>
+    <button class="go" id="hostBtn">ODA KUR</button>
+    <div class="or">— YA DA ODAYA KATIL —</div>
+    <div class="row"><input id="code" class="field" placeholder="Oda kodu (örn. k7m2p)"><button class="sbtn" id="joinBtn">KATIL</button></div>
+    <p id="status"></p>
+  </div>
+
+  <div class="panel hidden" id="p-settings">
+    <h2>AYARLAR</h2><div class="sub">Ayarlar bu tarayıcıda saklanır.</div>
+    <div class="lbl">Grafik kalitesi</div>
+    <div class="seg" data-k="q"><button data-v="low">DÜŞÜK</button><button data-v="mid">ORTA</button><button data-v="high">YÜKSEK</button></div>
+    <div class="lbl">Fare hassasiyeti: <b class="sensv"></b></div>
+    <input type="range" class="sens" min="0.2" max="3" step="0.05">
+    <div class="lbl">Ses seviyesi: <b id="volv"></b></div>
+    <input type="range" id="vol" min="0" max="1" step="0.05">
+    <button class="go alt" id="testSnd">SESİ DENE</button>
+  </div>
+
+  <div class="panel hidden" id="p-controls">
+    <h2>KONTROLLER</h2><div class="sub">CS 1.6'ya alışık eller için.</div>
+    <div class="keys">
+      <kbd>W A S D</kbd><span>Hareket</span>
+      <kbd>Boşluk</kbd><span>Zıpla</span>
+      <kbd>Shift</kbd><span>Sessiz yürü (adım sesi çıkmaz)</span>
+      <kbd>Ctrl / C</kbd><span>Eğil</span>
+      <kbd>1 2 3</kbd><span>Ana silah · tabanca · bıçak</span>
+      <kbd>Q</kbd><span>Son silah</span>
+      <kbd>R</kbd><span>Şarjör değiştir</span>
+      <kbd>G</kbd><span>Silahı yere at</span>
+      <kbd>E</kbd><span>Yerdeki silahla değiştir</span>
+      <kbd>Sol tık</kbd><span>Ateş</span>
+      <kbd>Sağ tık</kbd><span>Nişangah 1x → 1.5x · AWP dürbün · ağır bıçak</span>
+      <kbd>Tab</kbd><span>Skor tablosu</span>
+      <kbd>Esc</kbd><span>Menü</span>
+    </div>
+  </div>
+</div>
+
+<div id="pause" class="hidden"><div class="panel">
+  <h2>DURAKLATILDI</h2><div class="sub" id="pinfo"></div>
+  <div id="pinvite"><div class="lbl">Davet linki</div>
+    <div class="row"><input id="invite" class="field" readonly><button class="sbtn" id="copyBtn">KOPYALA</button></div></div>
+  <div class="lbl">Takım değiştir</div>
+  <div class="teams"><button class="tbtn" data-sw="T">T'ye geç</button><button class="tbtn" data-sw="CT">CT'ye geç</button></div>
+  <div id="pbots"><div class="lbl">Botlar</div>
+    <div class="botrow"><button id="addT">+ T botu</button><button id="addCT">+ CT botu</button><button id="delBots">Botları sil</button></div></div>
+  <div class="lbl">Fare hassasiyeti: <b class="sensv"></b></div>
+  <input type="range" class="sens" min="0.2" max="3" step="0.05">
+  <button class="go" id="playBtn">DEVAM ET</button>
+  <button class="mbtn" id="toMenu">ANA MENÜ</button>
 </div></div>
 
 <div id="hud" class="hidden">
@@ -118,7 +235,7 @@ button.primary:hover{background:#dcb85a}
   <div id="hit"></div>
   <div id="dmgflash"></div>
   <div id="room"></div>
-  <div id="top"><span class="tT">T <b id="sT">0</b></span><span id="alive"></span><span class="tCT"><b id="sCT">0</b> CT</span></div>
+  <div id="top"><span class="tT">T <b id="sT">0</b></span><div style="text-align:center"><div id="timer"></div><div id="alive"></div></div><span class="tCT"><b id="sCT">0</b> CT</span></div>
   <div id="feed"></div>
   <div id="center"></div>
   <div id="pick"></div>
@@ -134,16 +251,32 @@ button.primary:hover{background:#dcb85a}
 <script type="module">
 import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 window.__iwReady = true;
 const V3 = THREE.Vector3;
 const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 const rnd = (a,b) => a + Math.random()*(b-a);
+const pick = arr => arr[Math.floor(Math.random()*arr.length)];
 const r2 = v => Math.round(v*100)/100, r3 = v => Math.round(v*1000)/1000;
 const now = () => performance.now()/1000;
 function store(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
 function load(k,d){ try{ const v = localStorage.getItem(k); return v===null ? d : v; }catch(e){ return d; } }
-function lerpAngle(a,b,t){ let d = ((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI; return a+d*t; }
+function angDiff(a,b){ return ((a-b+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI; }
+function lerpAngle(a,b,t){ return a - angDiff(a,b)*t; }
+
+// ---------- settings ----------
+const SET = {
+  sens: parseFloat(load('iw_sens','1')) || 1,
+  vol: clamp(parseFloat(load('iw_vol','0.8')), 0, 1),
+  q: ['low','mid','high'].includes(load('iw_q','high')) ? load('iw_q','high') : 'high',
+  diff: ['easy','normal','hard'].includes(load('iw_diff','normal')) ? load('iw_diff','normal') : 'normal',
+  ally: clamp(parseInt(load('iw_ally','2'))||0, 0, 5),
+  enemy: clamp(parseInt(load('iw_enemy','3'))||1, 1, 6),
+};
+if(isNaN(SET.vol)) SET.vol = 0.8;
 
 // ================= RENDERER / SCENE =================
 const renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
@@ -164,7 +297,6 @@ const camera = new THREE.PerspectiveCamera(BASE_FOV, innerWidth/innerHeight, 0.0
 camera.rotation.order = 'YXZ';
 scene.add(camera);
 
-// physically based sky + image based lighting from the same sky
 const SUN_DIR = new V3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90-32), THREE.MathUtils.degToRad(145));
 function makeSky(){
   const s = new Sky(); s.scale.setScalar(1000);
@@ -195,6 +327,15 @@ vmScene.add(new THREE.HemisphereLight(0xffffff, 0x667788, 0.9));
 const vmLight = new THREE.DirectionalLight(0xfff4e2, 1.8); vmLight.position.set(1,2,1); vmScene.add(vmLight);
 const vmRoot = new THREE.Group(); vmScene.add(vmRoot);
 
+function applyQuality(){
+  const q = SET.q;
+  renderer.setPixelRatio(q==='high' ? Math.min(devicePixelRatio,1.75) : q==='mid' ? Math.min(devicePixelRatio,1.25) : 1);
+  renderer.setSize(innerWidth, innerHeight);
+  sun.castShadow = q !== 'low';
+  const ms = q==='high' ? 4096 : 2048;
+  if(sun.shadow.mapSize.x !== ms){ sun.shadow.mapSize.set(ms, ms); if(sun.shadow.map){ sun.shadow.map.dispose(); sun.shadow.map = null; } }
+}
+applyQuality();
 addEventListener('resize', () => {
   renderer.setSize(innerWidth, innerHeight);
   camera.aspect = vmCam.aspect = innerWidth/innerHeight;
@@ -328,26 +469,50 @@ function camoTex(cols){
   for(let y=0;y<s;y+=3){ g.fillStyle = 'rgba(0,0,0,0.05)'; g.fillRect(0,y,s,1); }
   const t = toTex(c, true); t.repeat.set(0.6,0.6); return t;
 }
-const MATS = {};
-// colour -> [metalness, roughness] for gun parts
-const FINISH = {0x1b1b1b:[0.55,0.42], 0x2e2e2e:[0.25,0.6], 0x5a5f66:[0.9,0.32], 0x7b4a25:[0,0.62], 0x4d5638:[0.1,0.72], 0xbfc3c7:[1,0.22], 0x3a3a3a:[0.45,0.5]};
-function mat(hex){
-  if(MATS[hex]) return MATS[hex];
-  const [mt, ro] = FINISH[hex] || [0, 0.85];
-  return (MATS[hex] = new THREE.MeshStandardMaterial({color:hex, metalness:mt, roughness:ro}));
+// ---------- gun materials (PBR) ----------
+const gunRough = (() => { const c = mkCanvas(256), g = c.getContext('2d'); g.fillStyle = '#e0e0e0'; g.fillRect(0,0,256,256);
+  noise(g, 256, 12000, () => `rgba(${Math.random()<.5?40:255},${Math.random()<.5?40:255},${Math.random()<.5?40:255},0.1)`, 1.3);
+  for(let i=0;i<40;i++){ g.strokeStyle = `rgba(255,255,255,${Math.random()*0.15})`; g.lineWidth = 0.6; g.beginPath(); const x=Math.random()*256, y=Math.random()*256; g.moveTo(x,y); g.lineTo(x+rnd(-30,30), y+rnd(-4,4)); g.stroke(); }
+  return toTex(c, false); })();
+const woodTex = (() => { const c = mkCanvas(256), g = c.getContext('2d');
+  g.fillStyle = '#7a4524'; g.fillRect(0,0,256,256);
+  for(let i=0;i<140;i++){ const y = Math.random()*256; g.strokeStyle = `rgba(${Math.random()<.5?40:150},${Math.random()<.5?20:80},10,${0.12+Math.random()*0.2})`;
+    g.lineWidth = rnd(0.5,2.2); g.beginPath(); g.moveTo(0,y); g.bezierCurveTo(80,y+rnd(-8,8),170,y+rnd(-8,8),256,y+rnd(-4,4)); g.stroke(); }
+  for(let i=0;i<5;i++){ const x=Math.random()*256,y=Math.random()*256; g.fillStyle='rgba(40,18,6,0.35)'; g.beginPath(); g.ellipse(x,y,rnd(6,14),rnd(2,4),0,0,7); g.fill(); }
+  const t = toTex(c, true); return t; })();
+function gunMat(color, metal, rough, extra){
+  return new THREE.MeshStandardMaterial(Object.assign({color, metalness:metal, roughness:rough, roughnessMap:gunRough, envMapIntensity:1.1}, extra||{}));
 }
+const GM = {
+  steel:   gunMat(0x18191b, 0.85, 0.42),
+  metal:   gunMat(0x2b2d30, 0.75, 0.5),
+  alum:    gunMat(0x232528, 0.55, 0.58),
+  polymer: gunMat(0x1d1e20, 0.0, 0.78),
+  rubber:  gunMat(0x121212, 0.0, 0.95),
+  wood:    gunMat(0xffffff, 0.0, 0.55, {map:woodTex}),
+  bakelite:gunMat(0x5a2a14, 0.05, 0.4),
+  olive:   gunMat(0x56613e, 0.05, 0.7),
+  silver:  gunMat(0xc6c9cd, 1.0, 0.24),
+  slide:   gunMat(0x2b2d30, 0.8, 0.4),
+  shell:   gunMat(0x8e1b12, 0.0, 0.45),
+  brass:   gunMat(0xb88a3a, 1.0, 0.3),
+  bore:    new THREE.MeshBasicMaterial({color:0x030303}),
+  tube:    gunMat(0x18191b, 0.6, 0.45, {side:THREE.DoubleSide}),
+  glass:   new THREE.MeshStandardMaterial({color:0x9fc4ff, transparent:true, opacity:0.22, roughness:0.05, metalness:0, depthWrite:false, envMapIntensity:1.5}),
+  lens:    new THREE.MeshStandardMaterial({color:0x223355, roughness:0.05, metalness:0.6, envMapIntensity:2}),
+};
+const MATS = {};
+function mat(hex, rough=0.85, metal=0){ const k = hex+'_'+rough+'_'+metal; return MATS[k] || (MATS[k] = new THREE.MeshStandardMaterial({color:hex, roughness:rough, metalness:metal})); }
 const clothMat = map => new THREE.MeshStandardMaterial({map, roughness:0.95, metalness:0});
 const SKIN = {
   tJacket: clothMat(camoTex(['#4a3a28','#3b2d1e','#5a4732','#2f2418'])),
   tPants:  clothMat(camoTex(['#8c7a55','#6e5d3e','#a89a74','#4f4430'])),
   ctCloth: clothMat(camoTex(['#2c3a52','#1f2a3c','#3d4f6b','#151c28'])),
-  ctVest:  mat(0x23272d), skin: new THREE.MeshStandardMaterial({color:0xc99a72, roughness:0.7}), black: mat(0x161616), boot: new THREE.MeshStandardMaterial({color:0x141414, roughness:0.5, metalness:0.1}),
-  glove: mat(0x1c1c1c), tShirt: mat(0x3d3d33),
+  ctVest:  mat(0x23272d, 0.8), skin: mat(0xc99a72, 0.7), black: mat(0x161616, 0.85), boot: mat(0x141414, 0.5, 0.1),
+  glove: mat(0x1c1c1c, 0.75), tShirt: mat(0x3d3d33, 0.9), strap: mat(0x3a2a18, 0.8),
 };
-const tubeMat = new THREE.MeshStandardMaterial({color:0x1b1b1b, metalness:0.55, roughness:0.42, side:THREE.DoubleSide});
-const glassMat = new THREE.MeshStandardMaterial({color:0x9fc4ff, transparent:true, opacity:0.22, roughness:0.05, metalness:0, depthWrite:false});
 
-// ================= MAP: ice_world (large) =================
+// ================= MAP: ice_world (large, protected spawns) =================
 const solids = [], worldMeshes = [];
 function boxGeo(w,h,d,tile){
   const g = new THREE.BoxGeometry(w,h,d), uv = g.attributes.uv;
@@ -368,23 +533,29 @@ addBox(0,0,-A-0.5, 2*A+2,WALL_H,1, matWall, 3, true);
 addBox(0,0, A+0.5, 2*A+2,WALL_H,1, matWall, 3, true);
 addBox(-A-0.5,0,0, 1,WALL_H,2*A, matWall, 3, true);
 addBox( A+0.5,0,0, 1,WALL_H,2*A, matWall, 3, true);
-// centre: ice block with a crate on top
-addBox(0,0,0, 4.8,2.6,4.8, matIce, 2.4, true);
-addBox(0,2.6,0, 2.4,1.2,2.4, matCrate, 1.2, true);
+// centre: tall ice block with a crate on top
+addBox(0,0,0, 4.8,3.2,4.8, matIce, 2.4, true);
+addBox(0,3.2,0, 2.4,1.2,2.4, matCrate, 1.2, true);
 for(const sx of [-1,1]) for(const sz of [-1,1]){
   addBox(9*sx,0,9*sz, 2.6,2.6,2.6, matCrate, 1.3, true);          // diagonal crates
   addBox(11.3*sx,0,9*sz, 1.6,1.0,1.6, matCrate, 0.8, true);       // step crates
   addBox(24*sx,0,12*sz, 2.4,3.6,2.4, matIce, 1.2, true);          // side pillars
-  addBox(12*sx,0,20*sz, 2.2,2.2,2.2, matCrate, 1.1, true);
-  addBox(19*sx,0,19*sz, 2,2,2, matIce, 1, true);
-  addBox(12*sx,0,29*sz, 2,2.2,2, matCrate, 1.1, true);            // spawn crates
-  addBox(25*sx,0,27*sz, 3,2.6,3, matCrate, 1.5, true);            // big corner crates
+  addBox(12*sx,0,19*sz, 2.2,2.2,2.2, matCrate, 1.1, true);
+  addBox(19*sx,0,17*sz, 2,2,2, matIce, 1, true);
+  addBox(23*sx,0,5*sz, 1.8,1.4,1.8, matCrate, 0.9, true);         // outer lane cover
+  addBox(25*sx,0,28*sz, 3,2.6,3, matCrate, 1.5, true);            // crate in the spawn back pocket
 }
 for(const s of [-1,1]){
-  addBox(0,0,14*s, 10,1.1,1, matIce, 1.1, true);                  // low ice walls
-  addBox(16*s,0,0, 1,1.1,10, matIce, 1.1, true);
-  addBox(6*s,0,0, 1.8,1.4,1.8, matCrate, 0.9, true);
-  addBox(26*s,0,0, 1,1.1,8, matIce, 1.1, true);
+  addBox(0,0,14*s, 10,1.25,1, matIce, 1.25, true);                 // crouch cover
+  addBox(16.5*s,0,0, 7,3.4,1, matIce, 1.7, true);                  // tall lane blocker (x 13..20)
+  addBox(6*s,0,0, 1.8,1.6,1.8, matCrate, 0.9, true);
+  addBox(26*s,0,0, 1,1.25,8, matIce, 1.25, true);
+  // ---- spawn protection: front shield, side baffles and side shields ----
+  addBox(0,0,22.5*s, 28,4,1, matWall, 3, true);                    // x -14..14
+  for(const xs of [-1,1]){
+    addBox(14.5*xs,0,24.5*s, 1,4,5, matWall, 3, true);             // baffle x 14..15, z 22..27
+    addBox(25.5*xs,0,22.5*s, 13,4,1, matWall, 3, true);            // side shield x 19..32
+  }
 }
 // icicles along the top of the arena walls
 {
@@ -400,10 +571,9 @@ for(const s of [-1,1]){
   im.count = n; scene.add(im);
 }
 const SPAWN = {
-  T:  [[-21,29.5],[-15,29.5],[-9,29.5],[-3,29.5],[3,29.5],[9,29.5],[15,29.5],[21,29.5]],
-  CT: [[-21,-29.5],[-15,-29.5],[-9,-29.5],[-3,-29.5],[3,-29.5],[9,-29.5],[15,-29.5],[21,-29.5]]
+  T:  [-10.5,-7.5,-4.5,-1.5,1.5,4.5,7.5,10.5].map(x => [x, 29.5]),
+  CT: [-10.5,-7.5,-4.5,-1.5,1.5,4.5,7.5,10.5].map(x => [x,-29.5]),
 };
-// weapons are laid out in front of each team's spawn
 const ROW = ['awp','ak47','m4a1','mp5','deagle','m3','ak47','m4a1','awp'];
 const MAP_ITEMS = [];
 for(const zs of [1,-1]) ROW.forEach((w,i) => MAP_ITEMS.push([w, (i-4)*3, 25.5*zs]));
@@ -416,11 +586,85 @@ function wallAt(x,z,y0,y1){
   for(const b of solids) if(x>b.min[0]-0.15 && x<b.max[0]+0.15 && z>b.min[2]-0.15 && z<b.max[2]+0.15 && b.min[1]<y1 && b.max[1]>y0) return true;
   return false;
 }
+// ray vs axis aligned box (slab test). returns entry distance or -1
+function rayBox(o, d, b, tmax){
+  let t0 = 0, t1 = tmax;
+  for(let a=0; a<3; a++){
+    if(Math.abs(d[a]) < 1e-9){ if(o[a] < b.min[a] || o[a] > b.max[a]) return -1; continue; }
+    const inv = 1/d[a]; let ta = (b.min[a]-o[a])*inv, tb = (b.max[a]-o[a])*inv;
+    if(ta > tb){ const t = ta; ta = tb; tb = t; }
+    if(ta > t0) t0 = ta; if(tb < t1) t1 = tb;
+    if(t1 < t0) return -1;
+  }
+  return t0;
+}
+function wallDist(o, d, tmax){ let best = tmax; for(const b of solids){ const t = rayBox(o, d, b, best); if(t >= 0 && t < best) best = t; } return best; }
+function losClear(a, b){ const d = [b[0]-a[0], b[1]-a[1], b[2]-a[2]], L = Math.hypot(d[0],d[1],d[2]); if(L < 1e-6) return true; d[0]/=L; d[1]/=L; d[2]/=L; return wallDist(a, d, L) >= L - 0.05; }
 
 const snowN = 1600, snowGeo = new THREE.BufferGeometry(), snowPos = new Float32Array(snowN*3);
 for(let i=0;i<snowN;i++){ snowPos[i*3]=rnd(-A,A); snowPos[i*3+1]=rnd(0,16); snowPos[i*3+2]=rnd(-A,A); }
 snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos,3));
 scene.add(new THREE.Points(snowGeo, new THREE.PointsMaterial({color:0xffffff, map:puffTex, size:0.12, transparent:true, opacity:0.9, depthWrite:false})));
+
+// ---------- navigation grid for bots (1 m cells) ----------
+const NAV = {n:64, off:-32, walk:null};
+(function buildNav(){
+  const n = NAV.n; NAV.walk = new Uint8Array(n*n);
+  for(let i=0;i<n;i++) for(let j=0;j<n;j++){
+    const x = NAV.off+i+0.5, z = NAV.off+j+0.5; let ok = true;
+    for(const b of solids){ if(b.max[1] <= 0.05) continue;
+      if(x+0.45>b.min[0] && x-0.45<b.max[0] && z+0.45>b.min[2] && z-0.45<b.max[2] && b.min[1]<1.8){ ok = false; break; } }
+    NAV.walk[i*n+j] = ok ? 1 : 0;
+  }
+})();
+const navWalk = (i,j) => i>=0 && j>=0 && i<NAV.n && j<NAV.n && NAV.walk[i*NAV.n+j]===1;
+const cellOf = (x,z) => [clamp(Math.floor(x-NAV.off),0,NAV.n-1), clamp(Math.floor(z-NAV.off),0,NAV.n-1)];
+const cellPos = (i,j) => [NAV.off+i+0.5, NAV.off+j+0.5];
+function nearestWalk(i,j){
+  if(navWalk(i,j)) return [i,j];
+  for(let r=1;r<8;r++) for(let di=-r;di<=r;di++) for(let dj=-r;dj<=r;dj++) if(navWalk(i+di,j+dj)) return [i+di,j+dj];
+  return [i,j];
+}
+function lineWalkable(x0,z0,x1,z1){
+  const L = Math.hypot(x1-x0, z1-z0), n = Math.ceil(L/0.35);
+  for(let k=1;k<=n;k++){ const t = k/n; const [i,j] = cellOf(x0+(x1-x0)*t, z0+(z1-z0)*t); if(!navWalk(i,j)) return false; }
+  return true;
+}
+const DIRS8 = [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+function findPath(x0,z0,x1,z1){
+  const n = NAV.n;
+  const [si,sj] = nearestWalk(...cellOf(x0,z0)), [ti,tj] = nearestWalk(...cellOf(x1,z1));
+  const start = si*n+sj, goal = ti*n+tj;
+  if(start === goal) return [[x1,z1]];
+  const g = new Float32Array(n*n).fill(1e9), f = new Float32Array(n*n).fill(1e9), came = new Int32Array(n*n).fill(-1), closed = new Uint8Array(n*n);
+  const h = k => Math.hypot(((k/n)|0)-ti, (k%n)-tj);
+  g[start] = 0; f[start] = h(start); const open = [start]; let found = false, iter = 0;
+  while(open.length && iter++ < 6000){
+    let bi = 0; for(let k=1;k<open.length;k++) if(f[open[k]] < f[open[bi]]) bi = k;
+    const cur = open[bi]; open[bi] = open[open.length-1]; open.pop();
+    if(closed[cur]) continue; closed[cur] = 1;
+    if(cur === goal){ found = true; break; }
+    const ci = (cur/n)|0, cj = cur%n;
+    for(const [di,dj] of DIRS8){
+      const ni = ci+di, nj = cj+dj; if(!navWalk(ni,nj)) continue;
+      if(di && dj && (!navWalk(ci+di,cj) || !navWalk(ci,cj+dj))) continue;
+      const nk = ni*n+nj; if(closed[nk]) continue;
+      const ng = g[cur] + (di && dj ? 1.414 : 1);
+      if(ng < g[nk]){ g[nk] = ng; f[nk] = ng + h(nk); came[nk] = cur; open.push(nk); }
+    }
+  }
+  if(!found) return null;
+  const pts = []; let k = goal; while(k !== start && k >= 0){ pts.push(cellPos((k/n)|0, k%n)); k = came[k]; }
+  pts.reverse();
+  // string pulling: skip waypoints that are directly reachable
+  const out = []; let cx = x0, cz = z0, idx = 0;
+  while(idx < pts.length){
+    let far = idx;
+    for(let k2 = pts.length-1; k2 > idx; k2--) if(lineWalkable(cx,cz,pts[k2][0],pts[k2][1])){ far = k2; break; }
+    out.push(pts[far]); cx = pts[far][0]; cz = pts[far][1]; idx = far+1;
+  }
+  return out;
+}
 
 // ================= WEAPONS =================
 // slot 0 = primary, 1 = pistol, 2 = knife
@@ -436,134 +680,351 @@ const WEAP = {
   knife: {name:'Bıçak', slot:2, cat:'knife',  dmg:15, rate:0.4,   mag:0,  res:0,   reload:0,   spread:0,      move:0,    recoil:0,     auto:true,  speed:6.6, draw:0.25},
 };
 
-// ---- gun models (origin = pistol grip, barrel points -Z) ----
-const BLK=0x1b1b1b, DRK=0x2e2e2e, MTL=0x5a5f66, WOOD=0x7b4a25, OLV=0x4d5638, SLV=0xbfc3c7, GRY=0x3a3a3a;
+// ---- HD gun models. Origin = top of the pistol grip, barrel points -Z, units = metres ----
 function makeGun(w){
   const g = new THREE.Group();
-  const B = (sx,sy,sz,col,x,y,z,rx=0,ry=0,rz=0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz), mat(col)); m.position.set(x,y,z); m.rotation.set(rx,ry,rz); m.castShadow = true; g.add(m); return m; };
-  const C = (r,len,col,x,y,z,rBack) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(rBack??r, r, len, 10), mat(col)); m.rotation.x = Math.PI/2; m.position.set(x,y,z); m.castShadow = true; g.add(m); return m; };
+  const add = (geo, m, x, y, z, rx=0, ry=0, rz=0) => { const mesh = new THREE.Mesh(geo, m); mesh.position.set(x,y,z); mesh.rotation.set(rx,ry,rz); mesh.castShadow = true; g.add(mesh); return mesh; };
+  const RB = (sx,sy,sz,m,x,y,z,rx=0,ry=0,rz=0,r) => add(new RoundedBoxGeometry(sx,sy,sz,2,Math.min(r ?? 0.004, Math.min(sx,sy,sz)*0.45)), m, x,y,z, rx,ry,rz);
+  const CZ = (r,len,m,x,y,z,rBack,seg=18) => add(new THREE.CylinderGeometry(rBack ?? r, r, len, seg), m, x,y,z, Math.PI/2);   // along Z
+  const CY = (r,len,m,x,y,z,seg=14) => add(new THREE.CylinderGeometry(r, r, len, seg), m, x,y,z);                            // vertical
+  const CX = (r,len,m,x,y,z,seg=12) => add(new THREE.CylinderGeometry(r, r, len, seg), m, x,y,z, 0,0,Math.PI/2);              // along X
+  const bore = (r,x,y,z) => add(new THREE.CircleGeometry(r*0.75,16), GM.bore, x,y,z-0.0005, 0,Math.PI,0);
+  const trigger = (z=-0.03) => { RB(.006,.005,.062,GM.steel, 0,-.026,z); RB(.006,.03,.005,GM.steel, 0,-.011,z-.03); RB(.004,.022,.006,GM.steel, 0,-.008,z+.002,.3); };
   let grip = new V3(0,-0.05,0.05), fore = null, muz = new V3(0,0.04,-0.6), sight = null;
-  // red dot: tube sight; holo: open window sight. y = top of the receiver, z = position along the gun
   const redDot = (y,z) => {
-    B(.026,.012,.07,BLK, 0,y+.006,z); B(.008,.022,.03,BLK, 0,y+.016,z);
-    for(const [r,len,zz] of [[.019,.07,z],[.021,.012,z-.035],[.021,.012,z+.035]]){
-      const t = new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,20,1,true), tubeMat); t.rotation.x = Math.PI/2; t.position.set(0,y+.036,zz); t.castShadow = true; g.add(t);
-    }
-    const lens = new THREE.Mesh(new THREE.CircleGeometry(.0165,20), glassMat); lens.position.set(0,y+.036,z-.036); g.add(lens);
-    B(.012,.01,.012,DRK, .022,y+.036,z); B(.012,.012,.01,DRK, 0,y+.058,z);
+    RB(.026,.012,.07,GM.alum, 0,y+.006,z); RB(.008,.022,.03,GM.alum, 0,y+.016,z);
+    for(const [r,len,zz] of [[.019,.07,z],[.021,.012,z-.035],[.021,.012,z+.035]]) add(new THREE.CylinderGeometry(r,r,len,24,1,true), GM.tube, 0,y+.036,zz, Math.PI/2);
+    add(new THREE.CircleGeometry(.0165,24), GM.glass, 0,y+.036,z-.036);
+    RB(.012,.012,.014,GM.alum, .022,y+.036,z); RB(.012,.012,.01,GM.alum, 0,y+.058,z);
     sight = new V3(0, y+.036, z);
   };
   const holo = (y,z) => {
-    B(.034,.014,.085,BLK, 0,y+.007,z);
-    B(.032,.012,.035,DRK, 0,y+.02,z+.025);
-    for(const sx of [-1,1]) B(.006,.05,.06,BLK, .022*sx,y+.04,z-.008);
-    B(.05,.007,.064,BLK, 0,y+.068,z-.008);
-    const win = new THREE.Mesh(new THREE.PlaneGeometry(.038,.04), glassMat); win.position.set(0,y+.042,z-.03); g.add(win);
+    RB(.034,.014,.085,GM.polymer, 0,y+.007,z);
+    RB(.032,.012,.035,GM.polymer, 0,y+.02,z+.025);
+    for(const sx of [-1,1]) RB(.006,.05,.06,GM.polymer, .022*sx,y+.04,z-.008);
+    RB(.05,.007,.064,GM.polymer, 0,y+.068,z-.008);
+    add(new THREE.PlaneGeometry(.038,.04), GM.glass, 0,y+.042,z-.03);
     sight = new V3(0, y+.042, z-.008);
   };
   switch(w){
-    case 'ak47':
-      B(.05,.075,.34,DRK, 0,.03,-.09); B(.046,.022,.3,MTL, 0,.078,-.08);
-      B(.054,.055,.2,WOOD, 0,.03,-.36); B(.046,.03,.16,WOOD, 0,.075,-.34);
-      C(.011,.2,BLK, 0,.045,-.55); B(.012,.04,.014,BLK, 0,.08,-.6); C(.016,.05,BLK, 0,.045,-.66);
-      B(.036,.12,.06,DRK, 0,-.05,-.15,.22); B(.036,.11,.058,DRK, 0,-.158,-.19,.5);
-      B(.034,.1,.045,WOOD, 0,-.04,.04,-.3); B(.012,.03,.06,BLK, 0,-.015,-.03);
-      B(.042,.075,.3,WOOD, 0,.0,.25,-.06); B(.044,.1,.03,BLK, 0,-.01,.4,-.06);
-      redDot(.089,-.07);
-      fore = new V3(0,.01,-.36); muz.set(0,.045,-.69); break;
-    case 'm4a1':
-      B(.05,.07,.3,BLK, 0,.03,-.06); B(.024,.012,.28,BLK, 0,.071,-.06);
-      C(.03,.2,DRK, 0,.035,-.31); B(.014,.06,.014,BLK, 0,.075,-.42);
-      C(.01,.08,BLK, 0,.035,-.45); C(.022,.2,BLK, 0,.035,-.59);
-      B(.03,.13,.06,DRK, 0,-.07,-.13,.12); B(.032,.1,.04,BLK, 0,-.04,.04,-.3); B(.012,.03,.06,BLK, 0,-.015,-.03);
-      C(.015,.16,BLK, 0,.03,.16); B(.045,.085,.13,BLK, 0,.01,.28);
-      holo(.077,-.06);
-      fore = new V3(0,0,-.31); muz.set(0,.035,-.7); break;
-    case 'awp':
-      B(.06,.085,.46,OLV, 0,.01,-.06); B(.055,.12,.24,OLV, 0,-.015,.29); B(.04,.03,.16,OLV, 0,.06,.27); B(.058,.13,.03,BLK, 0,-.015,.42);
-      C(.014,.55,BLK, 0,.035,-.56); C(.02,.07,BLK, 0,.035,-.87);
-      C(.021,.3,BLK, 0,.115,-.06); C(.034,.08,BLK, 0,.115,-.25,.022); C(.028,.06,BLK, 0,.115,.12,.03);
-      B(.02,.045,.02,BLK, 0,.075,-.13); B(.02,.045,.02,BLK, 0,.075,.02); B(.025,.03,.025,BLK, 0,.145,-.05);
-      B(.04,.07,.08,BLK, 0,-.06,-.12); B(.06,.012,.012,MTL, .045,.05,.06); B(.02,.02,.02,MTL, .075,.05,.06);
-      B(.034,.09,.05,OLV, 0,-.06,.09,-.35);
-      grip.set(0,-.06,.1); fore = new V3(0,-.01,-.26); muz.set(0,.035,-.91); break;
-    case 'mp5':
-      B(.045,.065,.3,BLK, 0,.03,-.08); B(.052,.05,.13,BLK, 0,.012,-.29); C(.012,.07,BLK, 0,.035,-.38);
-      C(.02,.015,BLK, 0,.075,-.33);
-      B(.03,.15,.04,DRK, 0,-.08,-.15,.35); B(.035,.1,.045,BLK, 0,-.04,.04,-.2); B(.012,.03,.05,BLK, 0,-.015,-.02);
-      B(.008,.008,.2,MTL, .02,.03,.15); B(.008,.008,.2,MTL, -.02,.03,.15); B(.06,.085,.02,BLK, 0,.01,.25);
-      redDot(.063,-.1);
-      fore = new V3(0,0,-.29); muz.set(0,.035,-.42); break;
-    case 'm3':
-      B(.05,.08,.22,BLK, 0,.03,-.04); C(.017,.5,BLK, 0,.055,-.4); C(.015,.36,DRK, 0,.015,-.33);
-      B(.052,.05,.15,GRY, 0,.012,-.33); B(.012,.02,.012,MTL, 0,.075,-.64);
-      B(.035,.1,.05,BLK, 0,-.04,.07,-.35); B(.045,.1,.3,BLK, 0,-.005,.25,-.05);
-      holo(.07,-.04);
-      grip.set(0,-.05,.07); fore = new V3(0,-.01,-.33); muz.set(0,.055,-.66); break;
-    case 'glock':
-      B(.028,.034,.18,BLK, 0,.06,-.06); B(.026,.02,.15,DRK, 0,.035,-.055);
-      B(.028,.1,.044,DRK, 0,-.02,.01,-.22); B(.006,.02,.035,DRK, 0,.01,-.04);
-      grip.set(0,-.03,.02); muz.set(0,.06,-.16); break;
-    case 'usp':
-      B(.03,.036,.2,GRY, 0,.06,-.07); B(.028,.02,.17,DRK, 0,.035,-.06);
-      B(.03,.1,.046,DRK, 0,-.02,.01,-.2); B(.006,.02,.035,DRK, 0,.01,-.045);
-      grip.set(0,-.03,.02); muz.set(0,.06,-.18); break;
-    case 'deagle':
-      B(.034,.045,.25,SLV, 0,.065,-.09); B(.012,.008,.25,MTL, 0,.091,-.09); B(.03,.025,.2,SLV, 0,.035,-.08);
-      B(.034,.11,.05,BLK, 0,-.025,.015,-.15); B(.006,.02,.035,SLV, 0,.01,-.045);
-      grip.set(0,-.03,.02); muz.set(0,.065,-.22); break;
-    case 'knife':
-      B(.025,.03,.11,BLK, 0,0,.03); B(.05,.012,.014,MTL, 0,0,-.03);
-      B(.005,.035,.17,SLV, 0,.004,-.12); B(.005,.022,.05,SLV, 0,.006,-.22,-.35);
+    case 'ak47': {
+      RB(.05,.065,.36,GM.metal, 0,.03,-.08,0,0,0,.006);                 // stamped receiver
+      RB(.046,.03,.3,GM.metal, 0,.072,-.065,0,0,0,.012);                // dust cover
+      for(const z of [-.17,-.11,-.05]) RB(.047,.004,.006,GM.steel, 0,.087,z);
+      RB(.03,.022,.04,GM.steel, 0,.086,-.215); RB(.024,.006,.05,GM.steel, 0,.099,-.21);   // rear sight block + leaf
+      RB(.046,.03,.17,GM.wood, 0,.078,-.33,0,0,0,.01);                  // upper handguard
+      RB(.056,.05,.2,GM.wood, 0,.032,-.36,0,0,0,.012);                  // lower handguard
+      RB(.058,.056,.012,GM.steel, 0,.04,-.255); RB(.05,.05,.012,GM.steel, 0,.045,-.462);
+      RB(.03,.04,.03,GM.steel, 0,.07,-.47);                             // gas block
+      CZ(.0105,.2,GM.steel, 0,.04,-.56);                                // barrel
+      CZ(.003,.3,GM.steel, 0,.018,-.47,null,8);                         // cleaning rod
+      RB(.022,.03,.035,GM.steel, 0,.055,-.6); RB(.004,.03,.004,GM.steel, 0,.085,-.6);
+      for(const sx of [-1,1]) RB(.003,.03,.016,GM.steel, .009*sx,.085,-.6);
+      CZ(.014,.045,GM.steel, 0,.04,-.67); bore(.0105,0,.04,-.6925);      // slant brake
+      RB(.034,.07,.072,GM.metal, 0,-.04,-.15,.12,0,0,.005);             // curved magazine
+      RB(.034,.07,.072,GM.metal, 0,-.105,-.168,.32,0,0,.005);
+      RB(.034,.065,.072,GM.metal, 0,-.165,-.2,.52,0,0,.005);
+      RB(.037,.012,.078,GM.steel, 0,-.198,-.222,.55);
+      trigger();
+      RB(.032,.1,.045,GM.bakelite, 0,-.045,.035,-.3,0,0,.008);          // pistol grip
+      RB(.003,.012,.09,GM.steel, .027,.045,-.1);                         // selector
+      RB(.012,.01,.014,GM.steel, .031,.072,-.02);                        // charging handle
+      RB(.036,.05,.12,GM.wood, 0,.02,.12,-.05,0,0,.01);                  // stock
+      RB(.042,.1,.18,GM.wood, 0,-.0,.26,-.09,0,0,.014);
+      RB(.044,.115,.012,GM.steel, 0,-.012,.352,-.09);
+      redDot(.087,-.09);
+      fore = new V3(0,.01,-.36); muz.set(0,.04,-.7); break;
+    }
+    case 'm4a1': {
+      RB(.042,.055,.2,GM.alum, 0,.012,-.03,0,0,0,.006);                 // lower receiver
+      RB(.034,.05,.075,GM.alum, 0,-.033,-.11,0,0,0,.004);               // magwell
+      RB(.044,.045,.26,GM.alum, 0,.056,-.07,0,0,0,.006);                // upper receiver
+      RB(.024,.01,.26,GM.alum, 0,.083,-.07);                            // rail
+      for(let i=0;i<13;i++) RB(.026,.006,.008,GM.alum, 0,.09,-.19+i*.02);
+      RB(.014,.014,.03,GM.alum, .025,.058,.0);                          // forward assist
+      RB(.002,.016,.05,GM.steel, .0225,.05,-.06);                       // ejection port cover
+      RB(.03,.01,.02,GM.alum, 0,.078,.075);                             // charging handle
+      CZ(.027,.22,GM.polymer, 0,.05,-.31,null,20);                      // handguard
+      for(const z of [-.24,-.29,-.34,-.39]) CZ(.0275,.008,GM.alum, 0,.05,z,null,20);
+      RB(.062,.062,.016,GM.alum, 0,.05,-.2,0,0,0,.01);                  // delta ring
+      RB(.02,.05,.022,GM.alum, 0,.087,-.43); RB(.004,.022,.004,GM.steel, 0,.122,-.43);   // front sight tower
+      CZ(.009,.05,GM.steel, 0,.05,-.45);
+      CZ(.021,.2,GM.steel, 0,.05,-.57,null,22); CZ(.022,.012,GM.steel, 0,.05,-.475,null,22); CZ(.022,.012,GM.steel, 0,.05,-.665,null,22);
+      bore(.007,0,.05,-.671);
+      RB(.026,.12,.065,GM.alum, 0,-.1,-.12,.12,0,0,.004); RB(.03,.01,.07,GM.polymer, 0,-.163,-.128,.12);
+      trigger();
+      RB(.03,.09,.04,GM.polymer, 0,-.045,.04,-.35,0,0,.008);            // grip
+      CZ(.014,.17,GM.alum, 0,.05,.15);                                  // buffer tube
+      RB(.04,.07,.13,GM.polymer, 0,.035,.27,0,0,0,.012); RB(.042,.1,.015,GM.rubber, 0,.028,.342,0,0,0,.005);
+      RB(.01,.012,.05,GM.polymer, 0,.0,.22);
+      holo(.088,-.07);
+      fore = new V3(0,.02,-.31); muz.set(0,.05,-.68); break;
+    }
+    case 'awp': {
+      RB(.06,.08,.5,GM.olive, 0,.005,-.08,0,0,0,.012);                  // chassis
+      RB(.05,.13,.22,GM.olive, 0,-.012,.28,0,0,0,.016); RB(.04,.035,.17,GM.olive, 0,.07,.27,0,0,0,.012);
+      RB(.052,.14,.02,GM.rubber, 0,-.012,.4,0,0,0,.006);
+      RB(.036,.09,.05,GM.olive, 0,-.055,.09,-.35,0,0,.01); RB(.036,.022,.13,GM.olive, 0,-.095,.16,0,0,0,.008);   // thumbhole
+      CZ(.021,.24,GM.steel, 0,.04,-.05,null,20);                         // receiver
+      CX(.004,.06,GM.steel, .045,.045,.05); add(new THREE.SphereGeometry(.0095,12,10), GM.steel, .077,.045,.05);   // bolt handle
+      CZ(.015,.55,GM.steel, 0,.045,-.47,.017,20);                        // heavy barrel
+      CZ(.02,.07,GM.steel, 0,.045,-.78,null,20); for(const z of [-.765,-.79]) RB(.042,.008,.012,GM.bore, 0,.045,z);
+      bore(.012,0,.045,-.815);
+      RB(.055,.05,.28,GM.olive, 0,.0,-.42,0,0,0,.012);                   // forend
+      for(const z of [-.12,.03]){ CZ(.024,.016,GM.steel, 0,.125,z,null,20); RB(.02,.032,.022,GM.steel, 0,.095,z); }
+      CZ(.017,.32,GM.polymer, 0,.125,-.05,null,22);                      // scope tube
+      CZ(.032,.09,GM.polymer, 0,.125,-.255,.018,24); CZ(.026,.08,GM.polymer, 0,.125,.14,.018,22);
+      add(new THREE.CircleGeometry(.029,24), GM.lens, 0,.125,-.3005, 0,Math.PI,0);
+      add(new THREE.CircleGeometry(.023,24), GM.lens, 0,.125,.1805);
+      CY(.014,.03,GM.polymer, 0,.155,-.05); CX(.014,.03,GM.polymer, .03,.125,-.05);
+      RB(.04,.07,.08,GM.steel, 0,-.06,-.12,0,0,0,.004);
+      trigger(.07);
+      grip.set(0,-.06,.1); fore = new V3(0,-.01,-.36); muz.set(0,.045,-.82); break;
+    }
+    case 'mp5': {
+      RB(.045,.06,.3,GM.steel, 0,.03,-.08,0,0,0,.012);
+      CZ(.012,.17,GM.steel, 0,.064,-.3); RB(.008,.012,.022,GM.steel, -.018,.068,-.3);
+      RB(.05,.045,.14,GM.polymer, 0,.012,-.3,0,0,0,.015);
+      for(const z of [-.26,-.29,-.32,-.35]) RB(.051,.03,.004,GM.rubber, 0,.012,z);
+      CZ(.01,.05,GM.steel, 0,.03,-.39); CZ(.013,.03,GM.steel, 0,.03,-.415); bore(.008,0,.03,-.43);
+      add(new THREE.TorusGeometry(.012,.003,8,20), GM.steel, 0,.083,-.36); RB(.012,.03,.014,GM.steel, 0,.068,-.36);
+      RB(.028,.08,.04,GM.metal, 0,-.06,-.14,.25,0,0,.004); RB(.028,.08,.04,GM.metal, 0,-.13,-.165,.45,0,0,.004);
+      trigger();
+      RB(.034,.09,.045,GM.polymer, 0,-.04,.04,-.2,0,0,.008); RB(.04,.03,.12,GM.polymer, 0,.0,.03,0,0,0,.008);
+      for(const sx of [-1,1]) CZ(.004,.2,GM.steel, .02*sx,.04,.14,null,8);
+      RB(.06,.09,.02,GM.polymer, 0,.03,.25,0,0,0,.006);
+      redDot(.06,-.1);
+      fore = new V3(0,0,-.3); muz.set(0,.03,-.43); break;
+    }
+    case 'm3': {
+      RB(.05,.075,.22,GM.alum, 0,.03,-.04,0,0,0,.01);
+      CZ(.016,.48,GM.steel, 0,.05,-.39); CZ(.014,.36,GM.steel, 0,.012,-.33); bore(.013,0,.05,-.63);
+      RB(.04,.05,.015,GM.steel, 0,.03,-.55);
+      RB(.054,.05,.16,GM.polymer, 0,.012,-.32,0,0,0,.015);
+      for(const z of [-.27,-.3,-.33,-.36,-.39]) for(const sx of [-1,1]) RB(.003,.03,.006,GM.rubber, .0272*sx,.012,z);
+      RB(.004,.02,.01,GM.steel, 0,.072,-.62);
+      for(let i=0;i<4;i++) CY(.009,.05,GM.shell, -.034,.02,-.1+i*.022);       // side saddle shells
+      for(let i=0;i<4;i++) CY(.0095,.012,GM.brass, -.034,-.009,-.1+i*.022);
+      trigger(-.01);
+      RB(.034,.1,.05,GM.polymer, 0,-.045,.07,-.35,0,0,.008);
+      RB(.045,.1,.28,GM.polymer, 0,-.0,.27,-.05,0,0,.014); RB(.047,.11,.018,GM.rubber, 0,-.008,.41,-.05,0,0,.006);
+      holo(.0675,-.04);
+      grip.set(0,-.05,.07); fore = new V3(0,-.01,-.32); muz.set(0,.05,-.64); break;
+    }
+    case 'glock': case 'usp': {
+      const L = w==='usp' ? .2 : .185, sm = w==='usp' ? GM.slide : GM.steel;
+      RB(.026,.03,L,sm, 0,.06,-.06-(L-.185)/2,0,0,0,.004);
+      for(let i=0;i<6;i++) for(const sx of [-1,1]) RB(.002,.022,.003,GM.bore, .013*sx,.06,.012+i*.006-(L-.185)/2+0.004);
+      RB(.002,.012,.03,GM.bore, .013,.066,-.06);
+      RB(.024,.018,.16,GM.polymer, 0,.036,-.055,0,0,0,.004); RB(.02,.008,.04,GM.polymer, 0,.024,-.11);
+      RB(.028,.1,.046,GM.polymer, 0,-.015,.01,-.22,0,0,.007);
+      RB(.004,.004,.04,GM.polymer, 0,.012,-.05); RB(.004,.022,.004,GM.polymer, 0,.022,-.07); RB(.004,.018,.005,GM.steel, 0,.022,-.04,.2);
+      RB(.004,.006,.004,GM.steel, 0,.078,-.145-(L-.185)); RB(.018,.008,.008,GM.steel, 0,.078,.02);
+      RB(.03,.01,.05,GM.polymer, 0,-.068,.028,-.22);
+      if(w==='usp') RB(.006,.015,.008,GM.steel, 0,.068,.036);
+      bore(.005,0,.06,-.06-(L-.185)/2-L/2);
+      grip.set(0,-.03,.02); muz.set(0,.06,-.06-(L-.185)/2-L/2-.005); break;
+    }
+    case 'deagle': {
+      RB(.034,.045,.26,GM.silver, 0,.066,-.095,0,0,0,.006); RB(.012,.008,.26,GM.silver, 0,.092,-.095);
+      for(let i=0;i<7;i++) for(const sx of [-1,1]) RB(.002,.03,.004,GM.metal, .0172*sx,.066,.01+i*.006);
+      RB(.002,.01,.12,GM.metal, .0172,.074,-.15);
+      RB(.03,.025,.2,GM.silver, 0,.035,-.08,0,0,0,.005);
+      RB(.034,.11,.05,GM.rubber, 0,-.025,.015,-.15,0,0,.008);
+      RB(.005,.004,.045,GM.silver, 0,.008,-.05); RB(.005,.026,.005,GM.silver, 0,.02,-.072); RB(.004,.02,.005,GM.steel, 0,.02,-.045,.2);
+      RB(.008,.016,.01,GM.steel, 0,.08,.04);
+      RB(.004,.008,.004,GM.steel, 0,.1,-.215);
+      bore(.007,0,.066,-.226);
+      grip.set(0,-.03,.02); muz.set(0,.066,-.23); break;
+    }
+    case 'knife': {
+      RB(.024,.03,.12,GM.rubber, 0,0,.035,0,0,0,.009);
+      for(let i=0;i<5;i++) RB(.025,.031,.004,GM.polymer, 0,0,.0+i*.018);
+      RB(.06,.012,.012,GM.steel, 0,0,-.028,0,0,0,.003);
+      RB(.026,.034,.012,GM.steel, 0,0,.098,0,0,0,.004);
+      const sh = new THREE.Shape();                                       // clip point blade profile
+      sh.moveTo(0,-.016); sh.lineTo(.13,-.016); sh.quadraticCurveTo(.168,-.012,.18,.006); sh.lineTo(.12,.016); sh.lineTo(0,.016); sh.lineTo(0,-.016);
+      const geo = new THREE.ExtrudeGeometry(sh, {depth:.0035, bevelEnabled:true, bevelThickness:.0012, bevelSize:.0012, bevelSegments:2});
+      geo.translate(0,0,-.00175);
+      const blade = add(geo, GM.silver, 0,.002,-.033, 0,Math.PI/2,0);
+      for(let i=0;i<7;i++) RB(.003,.004,.004,GM.silver, 0,.019,-.05-i*.009,0,0,.6);
+      blade.castShadow = true;
       grip.set(0,0,.03); muz.set(0,0,-.24); break;
+    }
   }
   return {g, grip, fore, muz, sight};
 }
+// merge all parts sharing a material into one mesh (few draw calls for 3rd person + ground models)
+function bakeGun(w){
+  const src = makeGun(w), byMat = new Map();
+  src.g.updateMatrixWorld(true);
+  src.g.traverse(o => {
+    if(!o.isMesh) return;
+    let geo = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+    for(const k of Object.keys(geo.attributes)) if(!['position','normal','uv'].includes(k)) geo.deleteAttribute(k);
+    geo.clearGroups();
+    geo.applyMatrix4(o.matrixWorld);
+    if(!byMat.has(o.material)) byMat.set(o.material, []);
+    byMat.get(o.material).push(geo);
+    o.geometry.dispose();
+  });
+  const out = new THREE.Group();
+  for(const [m, geos] of byMat){
+    const merged = mergeGeometries(geos, false);
+    geos.forEach(gg => gg.dispose());
+    if(!merged) continue;
+    const mesh = new THREE.Mesh(merged, m); mesh.castShadow = true; out.add(mesh);
+  }
+  return {g:out, grip:src.grip, fore:src.fore, muz:src.muz, sight:src.sight};
+}
 function limb(parent, a, b, t, m, ud){
-  const len = Math.max(0.01, a.distanceTo(b));
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(t, t, len), m);
+  const len = Math.max(0.02, a.distanceTo(b));
+  const mesh = new THREE.Mesh(new RoundedBoxGeometry(t, t, len, 2, t*0.38), m);
   mesh.position.copy(a).add(b).multiplyScalar(0.5);
   mesh.quaternion.setFromUnitVectors(new V3(0,0,1), b.clone().sub(a).normalize());
   mesh.castShadow = true;
   if(ud) mesh.userData = ud;
   parent.add(mesh); return mesh;
 }
-function disposeTree(o){ o.traverse(c => { if(c.geometry) c.geometry.dispose(); if(c.material && c.material.map && c.isSprite){ c.material.map.dispose(); c.material.dispose(); } }); }
+function disposeTree(o){ o.traverse(c => { if(c.geometry) c.geometry.dispose(); if(c.isSprite && c.material){ if(c.material.map && c.material.map !== puffTex) c.material.map.dispose(); c.material.dispose(); } }); }
 
-// ================= AUDIO =================
-let actx = null, noiseBuf = null;
-function ac(){ if(!actx) actx = new (window.AudioContext||window.webkitAudioContext)(); return actx; }
-const SND = {ak47:[3000,.16,140,.6], m4a1:[900,.1,120,.32], awp:[1600,.5,90,.7], mp5:[3400,.1,170,.45], m3:[2000,.3,100,.75],
-             glock:[3000,.12,180,.45], usp:[2800,.13,170,.5], deagle:[2200,.24,120,.65]};
-function shotSound(w, vol=1){
-  try{
-    const a = ac(), t = a.currentTime;
-    if(!noiseBuf){ noiseBuf = a.createBuffer(1, a.sampleRate*0.6, a.sampleRate); const d = noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; }
-    const src = a.createBufferSource(); src.buffer = noiseBuf;
-    if(w==='knife'){
-      const f = a.createBiquadFilter(); f.type='bandpass'; f.frequency.setValueAtTime(900,t); f.frequency.exponentialRampToValueAtTime(3500,t+0.12);
-      const g = a.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.25*vol,t+0.04); g.gain.exponentialRampToValueAtTime(0.001,t+0.15);
-      src.connect(f).connect(g).connect(a.destination); src.start(t); src.stop(t+0.16); return;
+// ================= AUDIO (layered gunshots, 3D positional, reverb) =================
+let actx = null, master = null, revIn = null, noiseBuf = null;
+const CLIP = (() => { const n = 1024, c = new Float32Array(n); for(let i=0;i<n;i++){ const x = i/(n-1)*2-1; c[i] = Math.tanh(x*2.4)/Math.tanh(2.4); } return c; })();
+function makeIR(sec, decay){
+  const a = actx, len = (a.sampleRate*sec)|0, b = a.createBuffer(2, len, a.sampleRate);
+  for(let ch=0; ch<2; ch++){
+    const d = b.getChannelData(ch);
+    for(let i=0;i<len;i++){ const t = i/len; d[i] = (Math.random()*2-1) * Math.pow(1-t, decay) * (i < a.sampleRate*0.006 ? 0 : 0.6); }
+    for(const [tt,amp] of [[0.019,0.8],[0.041,0.6],[0.066,0.5],[0.104,0.35],[0.15,0.25],[0.22,0.18]]){
+      const k = (tt*a.sampleRate*(ch ? 1.08 : 1))|0; if(k < len) d[k] += amp*(Math.random()<.5?-1:1);
     }
-    const [freq,len,thump,gain] = SND[w] || SND.ak47;
-    const f = a.createBiquadFilter(); f.type='lowpass'; f.frequency.value = freq;
-    const g = a.createGain();
-    g.gain.setValueAtTime(gain*vol, t); g.gain.exponentialRampToValueAtTime(0.001, t+len);
-    const o = a.createOscillator(), og = a.createGain();
-    o.frequency.setValueAtTime(thump, t); o.frequency.exponentialRampToValueAtTime(40, t+0.14);
-    og.gain.setValueAtTime(gain*0.8*vol, t); og.gain.exponentialRampToValueAtTime(0.001, t+0.16);
-    src.connect(f).connect(g).connect(a.destination); o.connect(og).connect(a.destination);
-    src.start(t); src.stop(t+len); o.start(t); o.stop(t+0.17);
+  }
+  return b;
+}
+function ac(){
+  if(actx) return actx;
+  actx = new (window.AudioContext||window.webkitAudioContext)();
+  const comp = actx.createDynamicsCompressor();
+  comp.threshold.value = -12; comp.knee.value = 10; comp.ratio.value = 5; comp.attack.value = 0.002; comp.release.value = 0.25;
+  master = actx.createGain(); master.gain.value = SET.vol;
+  master.connect(comp); comp.connect(actx.destination);
+  revIn = actx.createConvolver(); revIn.buffer = makeIR(1.9, 3.2);
+  const rg = actx.createGain(); rg.gain.value = 0.55; revIn.connect(rg); rg.connect(master);
+  noiseBuf = actx.createBuffer(1, actx.sampleRate*2, actx.sampleRate);
+  const d = noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i] = Math.random()*2-1;
+  return actx;
+}
+function setPannerPos(p, v){ if(p.positionX){ p.positionX.value = v.x; p.positionY.value = v.y; p.positionZ.value = v.z; } else p.setPosition(v.x, v.y, v.z); }
+const _f = new V3(), _u = new V3();
+function updateListener(){
+  if(!actx) return;
+  const L = actx.listener, p = camera.position;
+  _f.set(0,0,-1).applyQuaternion(camera.quaternion); _u.set(0,1,0).applyQuaternion(camera.quaternion);
+  if(L.positionX){ L.positionX.value = p.x; L.positionY.value = p.y; L.positionZ.value = p.z;
+    L.forwardX.value = _f.x; L.forwardY.value = _f.y; L.forwardZ.value = _f.z; L.upX.value = _u.x; L.upY.value = _u.y; L.upZ.value = _u.z; }
+  else { L.setPosition(p.x,p.y,p.z); L.setOrientation(_f.x,_f.y,_f.z,_u.x,_u.y,_u.z); }
+}
+// returns an input node; pos = world position (V3) for 3D sounds, null for the local player
+function outNode(pos, dry=1, wet=0.3){
+  const a = actx, g = a.createGain();
+  let last = g;
+  if(pos){
+    const dist = camera.position.distanceTo(pos);
+    const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = clamp(17000 - dist*240, 1600, 17000);
+    const p = a.createPanner(); p.panningModel = 'equalpower'; p.distanceModel = 'inverse'; p.refDistance = 4; p.rolloffFactor = 1.1; p.maxDistance = 300;
+    setPannerPos(p, pos);
+    g.connect(lp); lp.connect(p); last = p;
+    wet *= 1 + Math.min(dist/25, 1.6);
+  }
+  const dg = a.createGain(); dg.gain.value = dry; last.connect(dg); dg.connect(master);
+  const wg = a.createGain(); wg.gain.value = wet; last.connect(wg); wg.connect(revIn);
+  return g;
+}
+function nz(out, t, dur, type, freq, q, gain, attack=0.001){
+  const a = actx, s = a.createBufferSource(); s.buffer = noiseBuf; s.playbackRate.value = rnd(0.92,1.08);
+  const f = a.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
+  const g = a.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(gain,0.0002), t+attack); g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+  s.connect(f); f.connect(g); g.connect(out);
+  s.start(t, Math.random()*0.8); s.stop(t+dur+0.03);
+}
+function tone(out, t, dur, f0, f1, gain, type='sine'){
+  const a = actx, o = a.createOscillator(), g = a.createGain(); o.type = type;
+  o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(f1,20), t+dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(gain,0.0002), t+0.002); g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+  o.connect(g); g.connect(out); o.start(t); o.stop(t+dur+0.03);
+}
+// crack:[gain,dur]  body:[cutoff,dur,gain]  thump:[Hz,dur,gain]
+const GUNSND = {
+  ak47:  {crack:[1.0,.03],  body:[2300,.17,.95], thump:[112,.13,.9],  mech:.25, wet:.45, shell:true},
+  m4a1:  {crack:[.22,.012], body:[1250,.07,.42], thump:[92,.06,.32],  mech:.5,  wet:.22, shell:true, supp:true},
+  awp:   {crack:[1.0,.05],  body:[1500,.45,1.0], thump:[60,.32,1.0],  mech:.2,  wet:.75, bolt:true},
+  mp5:   {crack:[.7,.02],   body:[2900,.09,.62], thump:[150,.08,.55], mech:.32, wet:.35, shell:true},
+  m3:    {crack:[1.0,.04],  body:[1350,.32,1.0], thump:[68,.26,1.0],  mech:.15, wet:.62, pump:true},
+  glock: {crack:[.85,.02],  body:[3100,.1,.6],   thump:[170,.08,.55], mech:.32, wet:.4,  shell:true},
+  usp:   {crack:[.9,.022],  body:[2700,.12,.7],  thump:[150,.09,.6],  mech:.32, wet:.4,  shell:true},
+  deagle:{crack:[1.0,.035], body:[1900,.24,1.0], thump:[92,.17,1.0],  mech:.25, wet:.58, shell:true},
+};
+function gunSound(w, pos){
+  try{
+    ac(); const P = GUNSND[w]; if(!P) return;
+    const a = actx, t = a.currentTime + 0.004, out = outNode(pos, 1, P.wet);
+    const sh = a.createWaveShaper(); sh.curve = CLIP; const pre = a.createGain(); pre.gain.value = 0.9; pre.connect(sh); sh.connect(out);
+    nz(pre, t, P.crack[1], 'highpass', 2600, 0.7, P.crack[0], 0.0004);                 // supersonic crack / muzzle blast
+    nz(pre, t, P.body[1], 'lowpass', P.body[0], 0.8, P.body[2], 0.001);               // blast body
+    nz(pre, t+0.003, P.body[1]*1.6, 'bandpass', P.body[0]*0.42, 0.7, P.body[2]*0.35, 0.004);
+    tone(pre, t, P.thump[1], P.thump[0], P.thump[0]*0.42, P.thump[2]*0.85);              // chest thump
+    if(P.supp) nz(pre, t, 0.06, 'bandpass', 520, 1.1, 0.3, 0.002);
+    nz(out, t+0.042, 0.012, 'highpass', 4600, 1, P.mech*0.5, 0.0004);                   // action cycling
+    nz(out, t+0.068, 0.016, 'bandpass', 3100, 3, P.mech*0.42, 0.0004);
+    if(P.shell && !pos){ const n = 1 + (Math.random()*2|0); for(let i=0;i<n;i++) tone(out, t+0.33+i*0.07+Math.random()*0.04, 0.06, rnd(4600,6800), rnd(4200,6000), 0.045, 'triangle'); }
+    if(P.bolt) boltSound(out, t+0.55);
+    if(P.pump) pumpSound(out, t+0.38);
+  }catch(e){}
+}
+function boltSound(out,t){ nz(out,t,0.04,'bandpass',1800,4,0.28,0.002); nz(out,t+0.09,0.03,'highpass',3000,2,0.25,0.001); nz(out,t+0.3,0.04,'bandpass',2200,4,0.28,0.002); nz(out,t+0.37,0.025,'highpass',3500,2,0.32,0.001); }
+function pumpSound(out,t){ nz(out,t,0.06,'bandpass',1200,3,0.32,0.004); nz(out,t+0.04,0.02,'highpass',3000,2,0.28,0.001); nz(out,t+0.16,0.06,'bandpass',1500,3,0.32,0.004); nz(out,t+0.21,0.02,'highpass',3500,2,0.38,0.001); }
+function reloadSound(w, dur){
+  try{
+    ac(); const W = WEAP[w]; if(!W || W.cat==='knife') return;
+    const out = outNode(null, 0.8, 0.08), t = actx.currentTime;
+    nz(out, t+0.05, 0.02, 'highpass', 3500, 2, 0.25, 0.001);                // mag release
+    nz(out, t+dur*0.2, 0.12, 'bandpass', 900, 1.5, 0.18, 0.01);             // mag out
+    nz(out, t+dur*0.55, 0.08, 'bandpass', 700, 1.5, 0.24, 0.005);           // mag in
+    nz(out, t+dur*0.6, 0.02, 'highpass', 2800, 2, 0.36, 0.001);
+    if(W.pellets) for(let i=0;i<4;i++) nz(out, t+dur*(0.18+i*0.15), 0.05, 'bandpass', 1100, 2, 0.26, 0.003);
+    if(W.cat==='pistol') nz(out, t+dur*0.86, 0.03, 'bandpass', 2500, 3, 0.32, 0.001);
+    else { nz(out, t+dur*0.8, 0.045, 'bandpass', 1600, 3, 0.3, 0.002); nz(out, t+dur*0.87, 0.03, 'highpass', 3200, 2, 0.36, 0.001); }
+  }catch(e){}
+}
+function stepSound(pos, vol=1){
+  try{ ac(); const out = outNode(pos, 0.75*vol, 0.04), t = actx.currentTime;
+    nz(out, t, 0.075, 'bandpass', rnd(1700,2900), 1.2, 0.24, 0.004);
+    nz(out, t, 0.06, 'lowpass', 240, 1, 0.34, 0.003);
+    nz(out, t+0.018, 0.05, 'highpass', 5200, 0.7, 0.07, 0.003);
+  }catch(e){}
+}
+function landSound(){ try{ ac(); const out = outNode(null, 0.8, 0.05), t = actx.currentTime; nz(out,t,0.12,'lowpass',220,1,0.5,0.003); nz(out,t,0.08,'bandpass',1800,1,0.2,0.003); }catch(e){} }
+function knifeSound(pos, hit){
+  try{ ac(); const a = actx, t = a.currentTime, out = outNode(pos, 0.9, 0.15);
+    const s = a.createBufferSource(); s.buffer = noiseBuf; const f = a.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.4;
+    f.frequency.setValueAtTime(700,t); f.frequency.exponentialRampToValueAtTime(3800,t+0.13);
+    const g = a.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.32,t+0.05); g.gain.exponentialRampToValueAtTime(0.0001,t+0.17);
+    s.connect(f); f.connect(g); g.connect(out); s.start(t, Math.random()); s.stop(t+0.2);
+    if(hit==='wall'){ tone(out,t+0.06,0.25,2300,2100,0.12,'triangle'); tone(out,t+0.06,0.2,3450,3300,0.06,'sine'); nz(out,t+0.06,0.04,'highpass',3000,1,0.3,0.001); }
+    if(hit==='flesh'){ nz(out,t+0.05,0.08,'lowpass',500,1,0.45,0.003); }
   }catch(e){}
 }
 function beep(freq, len, vol, type='sine'){
-  try{
-    const a = ac(), t = a.currentTime, o = a.createOscillator(), g = a.createGain();
+  try{ ac(); const a = actx, t = a.currentTime, o = a.createOscillator(), g = a.createGain();
     o.type = type; o.frequency.value = freq;
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t+len);
-    o.connect(g).connect(a.destination); o.start(t); o.stop(t+len+0.02);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t+len+0.02);
   }catch(e){}
 }
+function hitSound(head){ try{ ac(); const out = outNode(null, 1, 0.05), t = actx.currentTime;
+  if(head){ tone(out,t,0.16,3200,3000,0.22,'triangle'); tone(out,t,0.1,4800,4600,0.08); }
+  else { nz(out,t,0.05,'lowpass',700,1,0.35,0.002); tone(out,t,0.05,1500,1200,0.09,'triangle'); } }catch(e){} }
 
 // ================= LOCAL PLAYER =================
 const R = 0.35, HGT = 1.8, CHGT = 1.3, EYE = 1.62, CEYE = 1.12, GRAV = 20, JUMP = 7, FRICTION = 4;
@@ -604,7 +1065,7 @@ function accel(wish, cap, amount){
 
 // ================= INPUT =================
 const keys = {};
-let firing = false, wantUse = false, sens = parseFloat(load('iw_sens','1')) || 1;
+let firing = false, wantUse = false;
 const isLocked = () => document.pointerLockElement === renderer.domElement;
 addEventListener('keydown', e => {
   if(!inGame) return;
@@ -635,7 +1096,7 @@ addEventListener('mousemove', e => {
   const spike = mag > 900 || (mag > 180 && mag > avg*6 + 60);
   mvHist.shift(); mvHist.push(spike ? Math.min(mag, 200) : mag);
   if(spike) return;   // a real fast flick passes from the next event on; a lone bogus jump is dropped
-  const s = 0.0022 * sens * (camera.fov/BASE_FOV);
+  const s = 0.0022 * SET.sens * (camera.fov/BASE_FOV);
   me.yaw -= mx*s;
   me.pitch = clamp(me.pitch - my*s, -1.55, 1.55);
 });
@@ -660,14 +1121,14 @@ function selectSlot(s, force){
   me.reloading = false; me.scoped = 0; me.rescope = 0; me.spray = 0; me.ads = 0; me.adsK = 0;
   me.nextFire = now() + WEAP[curW()].draw;
   buildVM(); vmDraw = 1;
-  beep(500,0.04,0.05,'square');
+  try{ ac(); const o = outNode(null, 0.6, 0.04); nz(o, actx.currentTime, 0.05, 'bandpass', 2100, 2, 0.22, 0.002); nz(o, actx.currentTime+0.12, 0.03, 'highpass', 3200, 2, 0.2, 0.001); }catch(e){}
 }
 function bestSlot(){ return me.inv[0] ? 0 : me.inv[1] ? 1 : 2; }
 function startReload(){
   const w = WEAP[curW()], a = me.inv[me.slot];
   if(w.cat==='knife' || me.reloading || a.mag>=w.mag || a.res<=0 || !me.alive) return;
   me.reloading = true; me.reloadEnd = now()+w.reload; me.scoped = 0; me.rescope = 0; me.ads = 0;
-  beep(700,0.05,0.06,'square'); setTimeout(()=>beep(900,0.05,0.06,'square'), w.reload*600);
+  reloadSound(curW(), w.reload);
 }
 
 // ---- dropping / picking up ----
@@ -713,15 +1174,24 @@ function buildVM(){
   const isT = me.team==='T';
   const sleeve = isT ? SKIN.tJacket : SKIN.ctCloth, glove = SKIN.glove;
   const P = (v,x,y,z) => v.clone().add(new V3(x,y,z));
+  const hand = (at, side) => {            // palm + wrapped fingers + thumb
+    const hg = new THREE.Group(); hg.position.copy(at); holder.add(hg);
+    const part = (sx,sy,sz,x,y,z,rx=0) => { const m = new THREE.Mesh(new RoundedBoxGeometry(sx,sy,sz,2,Math.min(sx,sy,sz)*0.42), glove); m.position.set(x,y,z); m.rotation.x = rx; hg.add(m); };
+    part(.022,.07,.085, .026*side,-.015,.0);
+    part(.05,.022,.075, .0,-.0,-.032, .15);
+    part(.05,.022,.07, .0,-.032,-.026, .1);
+    part(.016,.016,.05, -.022*side,.012,-.012, -.4);
+    part(.048,.06,.04, .006*side,-.035,.03);
+  };
   // right hand on the grip
-  const gb = new THREE.Mesh(new THREE.BoxGeometry(.05,.07,.09), glove); gb.position.copy(P(grip,0,-.02,.0)); holder.add(gb);
+  hand(P(grip,0,-.02,0), 1);
   limb(holder, P(grip,.005,-.03,.03), P(grip,.06,-.2,.34), .058, isT ? SKIN.skin : glove);
   limb(holder, P(grip,.055,-.18,.31), P(grip,.1,-.32,.56), .075, sleeve);
   // left hand
   let lh = fore;
   if(!lh && W.cat==='pistol') lh = P(grip,-.035,-.005,.0);
   if(lh){
-    const lg = new THREE.Mesh(new THREE.BoxGeometry(.055,.06,.09), glove); lg.position.copy(P(lh,0,-.03,0)); holder.add(lg);
+    hand(P(lh,0,-.03,0), -1);
     limb(holder, P(lh,0,-.04,.02), P(lh,-.13,-.21,.3), .058, isT ? SKIN.skin : glove);
     limb(holder, P(lh,-.12,-.19,.27), P(lh,-.2,-.31,.5), .075, sleeve);
   }
@@ -768,7 +1238,7 @@ function updateFx(dt){
 const ITEMS = new Map();
 function addItem(it, from){
   const outer = new THREE.Group(), inner = new THREE.Group();
-  const {g} = makeGun(it.w);
+  const {g} = bakeGun(it.w);
   g.position.set(0, 0, 0.1);
   inner.add(g); inner.rotation.z = Math.PI/2; outer.add(inner);
   outer.rotation.y = it.yaw || 0;
@@ -837,7 +1307,7 @@ function knifeAttack(heavy){
   const t = now();
   me.nextFire = t + (heavy ? 1.0 : 0.4);
   vmSlash = 1; vmSlashDir = heavy ? 0 : (vmSlashDir===1 ? -1 : 1);
-  shotSound('knife', 0.8);
+  let hitType = null;
   camera.updateMatrixWorld();
   const dir = new V3(0,0,-1).applyQuaternion(camera.quaternion);
   ray.set(camera.position, dir); ray.far = 1.8;
@@ -852,8 +1322,10 @@ function knifeAttack(heavy){
         const dmg = heavy ? (back ? 180 : 65) : (back ? 45 : 15);
         send({t:'hit', target:ud.pid, dmg, head:false, w:'knife'}); showHit(false);
       }
-    } else { puff(h.point, 0xe8f4ff, 0.2); beep(2200,0.05,0.08,'square'); }
+      hitType = 'flesh';
+    } else { puff(h.point, 0xe8f4ff, 0.2); hitType = 'wall'; }
   }
+  knifeSound(null, hitType);
   send({t:'shot', o:[r2(camera.position.x),r2(camera.position.y),r2(camera.position.z)], e:[0,0,0], w:'knife'});
 }
 function fire(){
@@ -891,7 +1363,7 @@ function fire(){
     lastEnd = end;
   }
   for(const [pid,e] of dmgBy){ send({t:'hit', target:pid, dmg:Math.round(e.dmg), head:e.head, w}); showHit(e.head); }
-  shotSound(w, 0.8);
+  gunSound(w, null);
   if(vmFlash){ vmFlash.visible = true; vmFlash.material.rotation = Math.random()*6; setTimeout(()=>{ if(vmFlash) vmFlash.visible=false; }, 45); }
   send({t:'shot', o:[r2(mz.x),r2(mz.y),r2(mz.z)], e:[r2(lastEnd.x),r2(lastEnd.y),r2(lastEnd.z)], w});
   me.punch += W.recoil + (W.cat==='rifle' && !W.pellets ? Math.min(me.spray,8)*0.003 : 0);
@@ -906,7 +1378,7 @@ function fire(){
 // ================= HUD =================
 const hitEl = $('#hit'), dmgEl = $('#dmgflash'), crossEl = $('#cross'), scopeEl = $('#scope');
 let hitUntil = 0, centerTimer = null;
-function showHit(head){ hitEl.classList.toggle('hs', !!head); hitEl.style.opacity = 1; hitUntil = now()+0.15; head ? beep(2300,0.12,0.18,'triangle') : beep(1400,0.05,0.12); }
+function showHit(head){ hitEl.classList.toggle('hs', !!head); hitEl.style.opacity = 1; hitUntil = now()+0.15; hitSound(head); }
 function center(msg, ms=3000){ $('#center').textContent = msg; clearTimeout(centerTimer); centerTimer = setTimeout(()=>$('#center').textContent='', ms); }
 function feed(parts){
   const d = document.createElement('div');
@@ -951,8 +1423,11 @@ function updateHUD(){
   if(t > hitUntil) hitEl.style.opacity = 0;
   let aT=0, aC=0; for(const p of PI.values()){ if(p.alive){ if(p.team==='T') aT++; else aC++; } }
   $('#alive').textContent = `${aT} canlı · ${aC} canlı`;
+  const tm = $('#timer');
+  if(roundEndAt > 0){ const left = Math.max(0, Math.ceil(roundEndAt - t)); tm.textContent = `${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`; tm.classList.toggle('low', left <= 15); }
+  else tm.textContent = 'ISINMA';
 }
-let score = {T:0, CT:0};
+let score = {T:0, CT:0}, roundEndAt = 0;
 function setScore(s){ score = s; $('#sT').textContent = s.T; $('#sCT').textContent = s.CT; }
 
 // ================= PLAYER MODELS =================
@@ -976,7 +1451,7 @@ function buildCharacter(team, pid){
   const hit = [];
   const ud = (mult, head) => pid ? {pid, mult, head:!!head} : null;
   const box = (parent,sx,sy,sz,m,x,y,z,u,rx=0,ry=0,rz=0) => {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz), m);
+    const mesh = new THREE.Mesh(new RoundedBoxGeometry(sx,sy,sz,2,Math.min(0.03, Math.min(sx,sy,sz)*0.3)), m);
     mesh.position.set(x,y,z); mesh.rotation.set(rx,ry,rz); mesh.castShadow = true; parent.add(mesh);
     if(u){ mesh.userData = u; hit.push(mesh); }
     return mesh;
@@ -1030,7 +1505,7 @@ function attachWeapon(rm, w){
   if(rm.armGroup){ rm.spine.remove(rm.armGroup); disposeTree(rm.armGroup); }
   const W = WEAP[w] || WEAP.knife, isT = rm.team==='T';
   const grp = new THREE.Group(); rm.spine.add(grp); rm.armGroup = grp;
-  const {g, grip, fore} = makeGun(w);
+  const {g, grip, fore} = bakeGun(w);
   const hp = new V3(...HOLD[W.cat]);
   g.position.copy(hp); grp.add(g);
   const sleeve = isT ? SKIN.tJacket : SKIN.ctCloth, fore_m = isT ? SKIN.skin : SKIN.ctCloth;
@@ -1039,7 +1514,7 @@ function attachWeapon(rm, w){
   const arm = (S, H, elbowOff) => {
     const E = S.clone().lerp(H, 0.5).add(elbowOff);
     armHits.push(limb(grp, S, E, .1, sleeve, u), limb(grp, E, H, .085, fore_m, u));
-    const gl = new THREE.Mesh(new THREE.BoxGeometry(.07,.08,.08), SKIN.glove); gl.position.copy(H); gl.castShadow = true; grp.add(gl);
+    const gl = new THREE.Mesh(new RoundedBoxGeometry(.07,.08,.085,2,.022), SKIN.glove); gl.position.copy(H); gl.castShadow = true; grp.add(gl);
   };
   const RH = grip.clone().add(hp);
   arm(new V3(.25,.45,-.01), RH, new V3(.1,-.14,.06));
@@ -1083,7 +1558,9 @@ function updateRemotes(dt){
     rm.pitch += (rm.tpitch - rm.pitch) * a;
     rm.spine.rotation.x = rm.pitch*0.45; rm.head.rotation.x = rm.pitch*0.4;
     rm.crouchK += ((rm.crouch?1:0) - rm.crouchK) * a;
+    const prevPh = rm.phase;
     rm.phase += dt * rm.spd * 1.9;
+    if(rm.alive && rm.spd > 3.6 && rm.crouchK < 0.5 && Math.floor(prevPh/Math.PI) !== Math.floor(rm.phase/Math.PI) && camera.position.distanceTo(rm.root.position) < 40) stepSound(rm.root.position, 0.9);
     const amp = Math.min(rm.spd/5, 1) * 0.55 * (1 - rm.crouchK*0.6);
     rm.legs.forEach((L, i) => {
       const ph = rm.phase + (i ? Math.PI : 0);
@@ -1093,28 +1570,32 @@ function updateRemotes(dt){
     rm.body.position.y = 0.94 - rm.crouchK*0.4;
     rm.fall += ((rm.alive?0:1) - rm.fall)*Math.min(1, dt*6);
     rm.root.rotation.x = -rm.fall*Math.PI/2*0.97;
-    rm.tag.visible = rm.alive && rm.team === me.team;
+    rm.tag.visible = rm.alive && rm.team === me.team && rm.pid !== spectateId;
+    rm.root.visible = rm.pid !== spectateId;
   }
 }
 
-// ================= NETWORK (PeerJS, host = server) =================
+// ================= NETWORK (PeerJS, host = server; solo = local host) =================
 const PREFIX = 'iceworld16-';
-let peer = null, isHost = false, myId = null, hostConn = null, roomCode = '', inGame = false;
-let myName = 'Oyuncu', myTeam = load('iw_team','CT');
+let peer = null, isHost = false, myId = null, hostConn = null, roomCode = '', inGame = false, solo = false;
+let myName = 'Oyuncu', myTeam = load('iw_team','CT') === 'T' ? 'T' : 'CT';
+let tickTimer = null, hostTimer = null, spectateId = null;
 const conns = new Map();
 
 function send(m){ if(isHost) hostHandle(myId, m); else if(hostConn && hostConn.open) hostConn.send(m); }
 function sendTo(id, m){ if(id===myId) clientHandle(m); else { const c = conns.get(id); if(c && c.open) c.send(m); } }
 function broadcast(m, except){
-  for(const [id,c] of conns) if(id!==except && c.open) c.send(m);
+  for(const [id,c] of conns) if(id!==except && c.open){ try{ c.send(m); }catch(e){} }
   if(except !== myId) clientHandle(m);
 }
 
 // ---------- host logic ----------
-const H = {players:new Map(), score:{T:0,CT:0}, ending:false, mode:'warmup', items:new Map(), itemSeq:1,
+const ROUND_TIME = 120;
+const H = {players:new Map(), score:{T:0,CT:0}, ending:false, mode:'warmup', items:new Map(), itemSeq:1, roundEnd:0, botSeq:1,
            spawnIdx:{T:Math.floor(Math.random()*8), CT:Math.floor(Math.random()*8)}};
-const pub = p => ({id:p.id, name:p.name, team:p.team, hp:p.hp, alive:p.alive, k:p.k, d:p.d, pos:p.pos, yaw:p.yaw||0, w:p.w});
+const pub = p => ({id:p.id, name:p.name, team:p.team, hp:p.hp, alive:p.alive, k:p.k, d:p.d, pos:p.pos, yaw:p.yaw||0, w:p.w, bot:!!p.bot});
 const cleanName = n => (String(n||'').replace(/[<>]/g,'').trim().slice(0,16)) || 'Oyuncu';
+const hnow = () => performance.now()/1000;
 function hostItem(w,x,y,z,yaw,mag,res,spot,by){
   const it = {id:'i'+(H.itemSeq++), w, mag:mag??WEAP[w].mag, res:res??WEAP[w].res, p:[x,y,z], yaw, spot, by};
   H.items.set(it.id, it); return it;
@@ -1128,18 +1609,30 @@ function resetItems(){
 function spawnPlayer(p){
   if(!H.players.has(p.id)) return;
   const pts = SPAWN[p.team], [x,z] = pts[(H.spawnIdx[p.team]++) % pts.length];
-  p.alive = true; p.hp = 100; p.pos = [x,0,z]; p.yaw = p.team==='T' ? 0 : Math.PI;
+  p.alive = true; p.hp = 100; p.pos = [x,0,z]; p.yaw = p.team==='T' ? 0 : Math.PI; p.pi = 0; p.c = 0;
+  if(p.bot) resetBot(p);
   broadcast({t:'spawn', id:p.id, p:[x,0,z], yaw:p.yaw});
 }
-function newRound(){ H.ending = false; resetItems(); for(const p of H.players.values()) spawnPlayer(p); }
+function newRound(){
+  H.ending = false; resetItems();
+  for(const p of H.players.values()) spawnPlayer(p);
+  if(H.mode === 'round'){ H.roundEnd = hnow() + ROUND_TIME; broadcast({t:'rtimer', left:ROUND_TIME}); }
+}
 function updateMode(){
   let nT=0, nC=0; for(const p of H.players.values()) p.team==='T' ? nT++ : nC++;
   const both = nT>0 && nC>0;
   if(both && H.mode==='warmup'){
     H.mode = 'round'; H.ending = true;
-    broadcast({t:'msg', text:'Her iki takımda oyuncu var — raunt başlıyor!'});
+    broadcast({t:'msg', text:'İki takım da hazır — raunt başlıyor!'});
     setTimeout(newRound, 2500);
-  } else if(!both) H.mode = 'warmup';
+  } else if(!both && H.mode!=='warmup'){ H.mode = 'warmup'; H.roundEnd = 0; broadcast({t:'rtimer', left:-1}); }
+}
+function endRound(win){
+  if(H.ending) return;
+  H.ending = true;
+  if(win) H.score[win]++;
+  broadcast({t:'round', win, score:H.score});
+  setTimeout(newRound, 4500);
 }
 function checkRound(){
   if(H.ending) return;
@@ -1153,11 +1646,23 @@ function checkRound(){
   let aT=false, aC=false;
   for(const p of H.players.values()) if(p.alive){ if(p.team==='T') aT=true; else aC=true; }
   if(aT && aC) return;
-  H.ending = true;
-  const win = aT ? 'T' : (aC ? 'CT' : null);
-  if(win) H.score[win]++;
-  broadcast({t:'round', win, score:H.score});
-  setTimeout(newRound, 4500);
+  endRound(aT ? 'T' : (aC ? 'CT' : null));
+}
+function applyDamage(att, v, dmg, head, w){
+  if(!att || !v || !v.alive || v.team===att.team || H.ending) return;
+  if(!att.alive && w !== 'knife') return;
+  dmg = clamp(+dmg||0, 0, 800);
+  v.hp -= dmg;
+  if(v.bot){ v.bot.heard = [...att.pos]; v.bot.heardAt = hnow(); }
+  if(v.hp <= 0){
+    v.hp = 0; v.alive = false; v.d++; att.k++;
+    broadcast({t:'kill', killer:att.id, victim:v.id, w, head:!!head, kk:att.k, vd:v.d});
+    if(v.bot && v.bot.w){                                    // bots drop their gun
+      const it = hostItem(v.bot.w, clamp(v.pos[0],-A+0.5,A-0.5), groundY(v.pos[0],v.pos[2],0.3), clamp(v.pos[2],-A+0.5,A-0.5), rnd(0,6.28), v.bot.mag, v.bot.res, null, v.id);
+      broadcast({t:'iadd', it, from:[v.pos[0], 1.1, v.pos[2]]});
+    }
+    checkRound();
+  } else broadcast({t:'dmg', id:v.id, hp:v.hp, by:att.id});
 }
 function hostHandle(from, m){
   if(!m || typeof m !== 'object') return;
@@ -1167,31 +1672,21 @@ function hostHandle(from, m){
       if(p) return;
       const info = {id:from, name:cleanName(m.name), team:m.team==='T'?'T':'CT', hp:100, alive:false, k:0, d:0, pos:[0,-50,0], yaw:0, w:'glock'};
       H.players.set(from, info);
-      if(from===myId) MAP_ITEMS.forEach((_,i) => spotItem(i));
-      sendTo(from, {t:'welcome', id:from, players:[...H.players.values()].map(pub), score:H.score, items:[...H.items.values()]});
+      if(from===myId && H.items.size===0) MAP_ITEMS.forEach((_,i) => spotItem(i));
+      sendTo(from, {t:'welcome', id:from, players:[...H.players.values()].map(pub), score:H.score, items:[...H.items.values()],
+                    left: H.mode==='round' && H.roundEnd ? Math.max(0, H.roundEnd - hnow()) : -1});
       broadcast({t:'pj', info:pub(info)}, from);
       updateMode();
       if(!H.ending) spawnPlayer(info);
       break;
     }
     case 'st':
-      if(p && Array.isArray(m.p) && m.p.length===3){ p.pos = m.p.map(Number); p.yaw = +m.y||0; p.pi = +m.pi||0; p.w = WEAP[m.w] ? m.w : 'knife'; p.c = m.c?1:0; }
+      if(p && !p.bot && Array.isArray(m.p) && m.p.length===3){ p.pos = m.p.map(Number); p.yaw = +m.y||0; p.pi = +m.pi||0; p.w = WEAP[m.w] ? m.w : 'knife'; p.c = m.c?1:0; }
       break;
     case 'shot':
-      if(p && p.alive) broadcast({t:'shot', id:from, o:m.o, e:m.e, w:m.w}, from);
+      if(p && p.alive){ broadcast({t:'shot', id:from, o:m.o, e:m.e, w:m.w}, from); botsHear(p); }
       break;
-    case 'hit': {
-      const v = H.players.get(m.target);
-      if(!p || !v || !p.alive || !v.alive || v.team===p.team || H.ending) break;
-      const dmg = clamp(+m.dmg||0, 0, 800);
-      v.hp -= dmg;
-      if(v.hp <= 0){
-        v.hp = 0; v.alive = false; v.d++; p.k++;
-        broadcast({t:'kill', killer:from, victim:v.id, w:m.w, head:!!m.head, kk:p.k, vd:v.d});
-        checkRound();
-      } else broadcast({t:'dmg', id:v.id, hp:v.hp, by:from});
-      break;
-    }
+    case 'hit': applyDamage(p, H.players.get(m.target), m.dmg, m.head, WEAP[m.w] ? m.w : 'knife'); break;
     case 'drop': {
       if(!p || !WEAP[m.w] || m.w==='knife' || !Array.isArray(m.to)) break;
       const [x,y,z] = m.to.map(Number);
@@ -1209,9 +1704,7 @@ function hostHandle(from, m){
       broadcast({t:'irem', id:it.id, by:from, w:it.w, mag:it.mag, res:it.res});
       if(it.spot!=null && H.mode==='warmup'){
         const spot = it.spot;
-        setTimeout(() => {
-          if(H.mode==='warmup' && ![...H.items.values()].some(i => i.spot===spot)) broadcast({t:'iadd', it:spotItem(spot)});
-        }, 15000);
+        setTimeout(() => { if(H.mode==='warmup' && ![...H.items.values()].some(i => i.spot===spot)) broadcast({t:'iadd', it:spotItem(spot)}); }, 15000);
       }
       break;
     }
@@ -1226,6 +1719,8 @@ function hostHandle(from, m){
       if(wasAlive) checkRound();
       break;
     }
+    case 'addbot': if(from===myId && (m.team==='T' || m.team==='CT')) addBot(m.team, SET.diff); break;
+    case 'delbots': if(from===myId) removeBots(); break;
   }
 }
 function hostLeave(id){
@@ -1236,7 +1731,216 @@ function hostLeave(id){
   updateMode(); checkRound();
 }
 function hostSnap(){
-  broadcast({t:'snap', s:[...H.players.values()].map(p => [p.id, ...(p.pos||[0,-50,0]), p.yaw||0, p.pi||0, p.w||'glock', p.c||0])});
+  broadcast({t:'snap', s:[...H.players.values()].map(p => [p.id, ...(p.pos||[0,-50,0]).map(r2), r3(p.yaw||0), r3(p.pi||0), p.w||'glock', p.c||0])});
+}
+
+// ================= BOTS (run on the host) =================
+const BOT_NAMES = ['Ahmet','Mehmet','Ayşe','Zeynep','Kemal','Elif','Burak','Deniz','Emre','Selin','Cem','Ece','Kaan','Mert','Can','Ege','Arda','Defne'];
+const DIFF = {
+  easy:   {react:0.75, aim:0.055, turn:3.2, fov:1.0, head:0.12, crouch:0.15, stop:0.45, burst:0.45, see:45},
+  normal: {react:0.42, aim:0.03,  turn:6.0, fov:1.2, head:0.28, crouch:0.3,  stop:0.3,  burst:0.3,  see:60},
+  hard:   {react:0.24, aim:0.016, turn:10,  fov:1.4, head:0.45, crouch:0.35, stop:0.2,  burst:0.15, see:75},
+};
+const ROAM = [[0,8],[0,-8],[8,0],[-8,0],[0,16],[0,-16],[14,8],[-14,8],[14,-8],[-14,-8],[22,6],[-22,6],[22,-6],[-22,-6],
+              [28,14],[-28,14],[28,-14],[-28,-14],[6,16],[-6,16],[6,-16],[-6,-16],[17,26],[-17,26],[17,-26],[-17,-26],[0,26],[0,-26],[28,0],[-28,0]];
+function addBot(team, diff){
+  const used = new Set([...H.players.values()].map(p => p.name));
+  let nm = BOT_NAMES.find(n => !used.has('BOT '+n)) || ('Bot'+H.botSeq);
+  const id = 'bot'+(H.botSeq++);
+  const p = {id, name:'BOT '+nm, team, hp:100, alive:false, k:0, d:0, pos:[0,-50,0], yaw:0, pi:0, w:'knife', c:0,
+             bot:{diff: DIFF[diff] ? diff : 'normal'}};
+  H.players.set(id, p);
+  broadcast({t:'pj', info:pub(p)});
+  updateMode();
+  if(!H.ending) spawnPlayer(p);
+}
+function removeBots(){
+  for(const p of [...H.players.values()]) if(p.bot){ H.players.delete(p.id); broadcast({t:'pl', id:p.id}); }
+  updateMode(); checkRound();
+}
+function resetBot(p){
+  const B = p.bot, prim = p.team==='T' ? ['ak47','ak47','mp5','m3','awp','ak47'] : ['m4a1','m4a1','mp5','m3','awp','m4a1'];
+  B.w = pick(prim); B.mag = WEAP[B.w].mag; B.res = WEAP[B.w].res;
+  Object.assign(B, {path:null, goal:null, repathAt:0, target:null, targetSince:0, lastSeen:null, lastSeenAt:-99, heard:null, heardAt:-99,
+                    nextFire:0, reloadEnd:0, spray:0, strafeDir:0, strafeUntil:0, crouch:false, nextLook:0, waitUntil:0,
+                    vel:[0,0], stuckCheck:hnow()+1, stuckPos:[...p.pos], aimOff:[0,0], roam:null, roamUntil:0});
+  p.w = B.w; p.c = 0;
+}
+function botsHear(src){
+  if(!src || !src.pos) return;
+  const t = hnow();
+  for(const b of H.players.values()){
+    if(!b.bot || !b.alive || b.team===src.team) continue;
+    if(Math.hypot(b.pos[0]-src.pos[0], b.pos[2]-src.pos[2]) < 32){ b.bot.heard = [...src.pos]; b.bot.heardAt = t; }
+  }
+}
+function botMove(p, dx, dz){
+  const P = p.pos;
+  const hit = () => { for(const b of solids){ if(b.max[1] <= 0.05) continue;
+    if(P[0]+R>b.min[0] && P[0]-R<b.max[0] && P[2]+R>b.min[2] && P[2]-R<b.max[2] && b.min[1]<1.8) return b; } return null; };
+  P[0] += dx; let b = hit(); if(b) P[0] = dx>0 ? b.min[0]-R-1e-3 : b.max[0]+R+1e-3;
+  P[2] += dz; b = hit(); if(b) P[2] = dz>0 ? b.min[2]-R-1e-3 : b.max[2]+R+1e-3;
+  P[0] = clamp(P[0], -A+R, A-R); P[2] = clamp(P[2], -A+R, A-R); P[1] = 0;
+}
+function botPlan(p, t){
+  const B = p.bot; let goal;
+  if(B.lastSeen && t - B.lastSeenAt < 10) goal = B.lastSeen;
+  else if(B.heard && t - B.heardAt < 7) goal = [B.heard[0], B.heard[2]];
+  else if(B.roam && t < B.roamUntil) goal = B.roam;
+  else {
+    const enemySide = p.team==='T' ? -1 : 1;
+    const cands = ROAM.filter(([x,z]) => Math.random() < 0.35 || Math.sign(z) === enemySide || Math.abs(z) < 10);
+    goal = pick(cands.length ? cands : ROAM);
+    B.roam = goal; B.roamUntil = t + rnd(12, 20);
+  }
+  B.goal = [goal[0], goal[1]];
+  B.path = findPath(p.pos[0], p.pos[2], B.goal[0], B.goal[1]) || [];
+  B.repathAt = t + rnd(2.5, 4.5);
+}
+function botFire(p, tgt, t){
+  const B = p.bot, W = WEAP[B.w], D = DIFF[B.diff];
+  B.mag--;
+  B.nextFire = t + (W.auto ? W.rate*(Math.random() < D.burst*0.25 ? 4 : 1) : W.rate*rnd(1.05,1.5));
+  const eye = [p.pos[0], p.pos[1] + (B.crouch ? 1.1 : 1.6), p.pos[2]];
+  const mv = Math.hypot(B.vel[0], B.vel[1]);
+  let err = D.aim + W.spread*0.6 + W.move*Math.min(mv/W.speed, 1)*0.8 + B.spray*(W.cat==='pistol' ? 0.008 : 0.0035);
+  if(B.w==='awp') err = D.aim*0.5 + (mv > 1 ? 0.08 : 0);
+  err *= clamp(1.35 - (t - B.targetSince)*0.45, 0.65, 1.35);
+  B.spray = Math.min(B.spray + 1, 10);
+  const cp = Math.cos(p.pi), base = [-Math.sin(p.yaw)*cp, Math.sin(p.pi), -Math.cos(p.yaw)*cp];
+  const rt = [Math.cos(p.yaw), 0, -Math.sin(p.yaw)];
+  const up = [rt[1]*base[2]-rt[2]*base[1], rt[2]*base[0]-rt[0]*base[2], rt[0]*base[1]-rt[1]*base[0]];
+  const dmgBy = new Map(); let endT = 200, endDir = base;
+  for(let k=0; k<(W.pellets||1); k++){
+    const ang = Math.random()*Math.PI*2, rr = Math.sqrt(Math.random())*(err + (W.pellets ? W.spread : 0));
+    const d = [base[0]+rt[0]*Math.cos(ang)*rr+up[0]*Math.sin(ang)*rr, base[1]+rt[1]*Math.cos(ang)*rr+up[1]*Math.sin(ang)*rr, base[2]+rt[2]*Math.cos(ang)*rr+up[2]*Math.sin(ang)*rr];
+    const L = Math.hypot(d[0],d[1],d[2]); d[0]/=L; d[1]/=L; d[2]/=L;
+    const wd = wallDist(eye, d, 200);
+    let best = null, bt = wd;
+    for(const q of H.players.values()){
+      if(!q.alive || q.team===p.team || !q.pos) continue;
+      const hgt = q.c ? 1.3 : 1.78;
+      const r = raySeg(eye, d, [q.pos[0], q.pos[1]+0.1, q.pos[2]], [q.pos[0], q.pos[1]+hgt, q.pos[2]]);
+      if(r.dist < 0.27 && r.t < bt){ bt = r.t; best = {q, rel:(r.s*(hgt-0.1)+0.1)/hgt}; }
+    }
+    if(best){
+      const head = best.rel > 0.86, mult = head ? 4 : best.rel < 0.5 ? 0.75 : 1;
+      const e = dmgBy.get(best.q.id) || {dmg:0, head:false, q:best.q}; e.dmg += W.dmg*mult; e.head = e.head || head; dmgBy.set(best.q.id, e);
+    }
+    if(k===0){ endT = bt; endDir = d; }
+  }
+  const mz = [eye[0]+base[0]*0.6+rt[0]*0.12, eye[1]-0.2, eye[2]+base[2]*0.6+rt[2]*0.12];
+  const end = [eye[0]+endDir[0]*endT, eye[1]+endDir[1]*endT, eye[2]+endDir[2]*endT];
+  broadcast({t:'shot', id:p.id, o:mz.map(r2), e:end.map(r2), w:B.w});
+  botsHear(p);
+  for(const e of dmgBy.values()) applyDamage(p, e.q, Math.round(e.dmg), e.head, B.w);
+}
+function raySeg(o, d, a, b){
+  const v = [b[0]-a[0], b[1]-a[1], b[2]-a[2]], w = [o[0]-a[0], o[1]-a[1], o[2]-a[2]];
+  const dot = (x,y) => x[0]*y[0]+x[1]*y[1]+x[2]*y[2];
+  const B_ = dot(d,v), C = dot(v,v), D_ = dot(d,w), E = dot(v,w), den = C - B_*B_;
+  let s = den > 1e-8 ? (E - B_*D_)/den : 0; s = clamp(s, 0, 1);
+  const q = [a[0]+v[0]*s, a[1]+v[1]*s, a[2]+v[2]*s];
+  const t = Math.max(0, (q[0]-o[0])*d[0] + (q[1]-o[1])*d[1] + (q[2]-o[2])*d[2]);
+  const pp = [o[0]+d[0]*t, o[1]+d[1]*t, o[2]+d[2]*t];
+  return {t, s, dist:Math.hypot(pp[0]-q[0], pp[1]-q[1], pp[2]-q[2])};
+}
+function updateBot(p, dt, t){
+  const B = p.bot, D = DIFF[B.diff], W = WEAP[B.w];
+  const eyeH = B.crouch ? 1.1 : 1.6, eye = [p.pos[0], p.pos[1]+eyeH, p.pos[2]];
+  // --- perception ---
+  if(t >= B.nextLook){
+    B.nextLook = t + 0.12;
+    let best = null, bd = 1e9;
+    for(const q of H.players.values()){
+      if(!q.alive || q.team===p.team || !q.pos) continue;
+      const dx = q.pos[0]-p.pos[0], dz = q.pos[2]-p.pos[2], dist = Math.hypot(dx,dz);
+      if(dist > D.see) continue;
+      const ang = Math.abs(angDiff(Math.atan2(-dx,-dz), p.yaw));
+      if(ang > D.fov && dist > 5 && !(B.target===q.id)) continue;
+      const qh = q.c ? 1.15 : 1.6;
+      const vis = losClear(eye, [q.pos[0], q.pos[1]+qh, q.pos[2]]) || losClear(eye, [q.pos[0], q.pos[1]+qh*0.6, q.pos[2]]);
+      if(vis && dist < bd){ best = q; bd = dist; }
+    }
+    if(best){
+      if(B.target !== best.id){ B.target = best.id; B.targetSince = t; B.aimOff = [rnd(-1,1)*D.aim*6, rnd(-1,1)*D.aim*4]; B.useHead = Math.random() < D.head; }
+      B.lastSeen = [best.pos[0], best.pos[2]]; B.lastSeenAt = t;
+    } else if(B.target && t - B.lastSeenAt > 0.35) B.target = null;
+  }
+  let tgt = B.target ? H.players.get(B.target) : null;
+  if(tgt && !tgt.alive){ B.target = null; tgt = null; }
+  // --- aim / look ---
+  let wantYaw = p.yaw, wantPitch = 0;
+  if(tgt){
+    const aimH = tgt.c ? (B.useHead ? 1.12 : 0.85) : (B.useHead ? 1.62 : 1.25);
+    const dx = tgt.pos[0]-eye[0], dy = tgt.pos[1]+aimH-eye[1], dz = tgt.pos[2]-eye[2];
+    wantYaw = Math.atan2(-dx,-dz) + B.aimOff[0]*Math.max(0, 1-(t-B.targetSince)*1.5);
+    wantPitch = Math.atan2(dy, Math.hypot(dx,dz)) + B.aimOff[1]*Math.max(0, 1-(t-B.targetSince)*1.5);
+  } else if(B.path && B.path.length){
+    const [nx,nz] = B.path[0]; wantYaw = Math.atan2(-(nx-p.pos[0]), -(nz-p.pos[2]));
+  } else if(B.heard && t - B.heardAt < 3){ wantYaw = Math.atan2(-(B.heard[0]-p.pos[0]), -(B.heard[2]-p.pos[2])); }
+  const turn = D.turn * dt * (tgt ? 1 : 0.7);
+  const dyaw = angDiff(wantYaw, p.yaw); p.yaw += clamp(dyaw, -turn, turn);
+  p.pi += clamp(wantPitch - p.pi, -turn, turn);
+  // --- movement ---
+  let mx = 0, mz = 0, speed = W.speed * 0.95;
+  if(tgt){
+    if(t > B.strafeUntil){
+      B.strafeDir = Math.random() < D.stop ? 0 : (Math.random() < 0.5 ? -1 : 1);
+      B.strafeUntil = t + rnd(0.35, 1.0);
+      B.crouch = W.cat !== 'pistol' && B.w !== 'awp' && Math.random() < D.crouch && Hdist(p,tgt) > 8;
+    }
+    if(B.w === 'awp' && B.strafeDir) B.strafeDir *= Math.random() < 0.5 ? 1 : 0;
+    mx = Math.cos(p.yaw)*B.strafeDir; mz = -Math.sin(p.yaw)*B.strafeDir;
+    speed *= B.crouch ? 0.34 : 0.55;
+    if(W.cat==='knife' || B.mag<=0 && B.res<=0){ mx = -Math.sin(p.yaw); mz = -Math.cos(p.yaw); speed = W.speed; B.crouch = false; }
+  } else {
+    B.crouch = false;
+    if(t < B.waitUntil){ /* hold position */ }
+    else {
+      if(!B.path || t > B.repathAt) botPlan(p, t);
+      if(B.path && B.path.length){
+        const [nx,nz] = B.path[0], dx = nx-p.pos[0], dz = nz-p.pos[2], dist = Math.hypot(dx,dz);
+        if(dist < 0.6){ B.path.shift(); if(!B.path.length){ B.waitUntil = t + rnd(0.4, 2.2); B.path = null; if(B.goal && B.roam && B.goal[0]===B.roam[0] && B.goal[1]===B.roam[1]) B.roam = null; } }
+        else { mx = dx/dist; mz = dz/dist; }
+      } else { B.path = null; B.waitUntil = t + 0.5; }
+    }
+  }
+  const tvx = mx*speed, tvz = mz*speed, k = Math.min(1, dt*8);
+  B.vel[0] += (tvx - B.vel[0])*k; B.vel[1] += (tvz - B.vel[1])*k;
+  botMove(p, B.vel[0]*dt, B.vel[1]*dt);
+  p.c = B.crouch ? 1 : 0;
+  // stuck detection
+  if(t > B.stuckCheck){
+    const moved = Math.hypot(p.pos[0]-B.stuckPos[0], p.pos[2]-B.stuckPos[2]);
+    if(!tgt && moved < 0.3 && B.path){ B.repathAt = 0; B.path = null; botMove(p, rnd(-0.5,0.5), rnd(-0.5,0.5)); }
+    B.stuckCheck = t + 1; B.stuckPos = [...p.pos];
+  }
+  // --- weapon ---
+  if(B.reloadEnd && t >= B.reloadEnd){ const take = Math.min(W.mag - B.mag, B.res); B.mag += take; B.res -= take; B.reloadEnd = 0; }
+  if(!B.reloadEnd && W.cat!=='knife' && (B.mag <= 0 || (!tgt && B.mag < W.mag*0.4 && B.res > 0))){
+    if(B.res > 0){ B.reloadEnd = t + W.reload; }
+    else if(B.mag <= 0){ B.w = 'knife'; p.w = 'knife'; }
+  }
+  if(!tgt) B.spray = Math.max(0, B.spray - dt*10);
+  if(tgt && !B.reloadEnd && t >= B.targetSince + D.react && t >= B.nextFire){
+    const aimErr = Math.abs(angDiff(p.yaw, wantYaw)) + Math.abs(p.pi - wantPitch);
+    if(W.cat === 'knife'){
+      if(Hdist(p,tgt) < 1.6 && aimErr < 0.5){ B.nextFire = t + 0.7; applyDamage(p, tgt, 34, false, 'knife'); broadcast({t:'shot', id:p.id, o:eye.map(r2), e:[0,0,0], w:'knife'}); }
+    } else if(B.mag > 0 && aimErr < (B.w==='awp' ? 0.035 : 0.12)) botFire(p, tgt, t);
+  }
+}
+function Hdist(a,b){ return Math.hypot(a.pos[0]-b.pos[0], a.pos[2]-b.pos[2]); }
+let lastHostTick = 0;
+function hostTick(){
+  const t = hnow(), dt = Math.min(0.3, lastHostTick ? t - lastHostTick : 0.033); lastHostTick = t;
+  const steps = Math.max(1, Math.ceil(dt/0.05)), sdt = dt/steps;
+  for(let i=0;i<steps;i++) for(const p of H.players.values()) if(p.bot && p.alive){ try{ updateBot(p, sdt, t - dt + sdt*(i+1)); }catch(e){ console.error(e); } }
+  if(H.mode==='round' && !H.ending && H.roundEnd && t > H.roundEnd){
+    let aT=0, aC=0; for(const p of H.players.values()) if(p.alive){ if(p.team==='T') aT++; else aC++; }
+    broadcast({t:'msg', text:'Süre doldu!'});
+    endRound(aT > aC ? 'T' : aC > aT ? 'CT' : null);
+  }
 }
 
 // ---------- client handling (everyone, host included) ----------
@@ -1248,15 +1952,18 @@ function clientHandle(m){
       for(const p of m.players){ PI.set(p.id, {...p}); syncRemote(p); }
       me.team = PI.get(myId)?.team || myTeam;
       clearItems(); for(const it of m.items||[]) addItem(it);
+      roundEndAt = m.left >= 0 ? now() + m.left : 0;
       setScore(m.score); updatePauseInfo();
       break;
     case 'pj':
       PI.set(m.info.id, {...m.info}); syncRemote(m.info);
-      feed([[m.info.name, m.info.team], [' oyuna katıldı', '']]); updatePauseInfo();
+      if(!m.info.bot) feed([[m.info.name, m.info.team], [' oyuna katıldı', '']]);
+      updatePauseInfo();
       break;
     case 'pl': {
       const p = PI.get(m.id); if(p) feed([[p.name, p.team], [' ayrıldı', '']]);
       PI.delete(m.id); removeRemote(m.id); updatePauseInfo();
+      if(spectateId === m.id) spectateId = null;
       break;
     }
     case 'info':
@@ -1279,17 +1986,17 @@ function clientHandle(m){
     case 'shot': {
       if(m.id===myId || !Array.isArray(m.o)) break;
       const o = new V3(...m.o);
-      const vol = clamp(1 - camera.position.distanceTo(o)/70, 0.08, 0.9);
-      if(m.w==='knife'){ shotSound('knife', vol); break; }
+      if(m.w==='knife'){ knifeSound(o, null); break; }
       if(!Array.isArray(m.e)) break;
       const e = new V3(...m.e);
       tracer(o, e); puff(o, 0xffd27a, m.w==='m4a1'?0.1:0.25, 0.08); puff(e, 0xe8f4ff, 0.25);
-      shotSound(m.w, vol);
+      gunSound(m.w, o);
       break;
     }
     case 'dmg': {
       const p = PI.get(m.id); if(p) p.hp = m.hp;
-      if(m.id===myId){ me.hp = m.hp; dmgEl.style.transition='none'; dmgEl.style.opacity=1; requestAnimationFrame(()=>{ dmgEl.style.transition='opacity .45s'; dmgEl.style.opacity=0; }); me.punch += 0.02; }
+      if(m.id===myId){ me.hp = m.hp; dmgEl.style.transition='none'; dmgEl.style.opacity=1; requestAnimationFrame(()=>{ dmgEl.style.transition='opacity .45s'; dmgEl.style.opacity=0; }); me.punch += 0.02;
+        try{ ac(); const o = outNode(null, 0.9, 0.05); nz(o, actx.currentTime, 0.09, 'lowpass', 400, 1, 0.5, 0.003); }catch(e){} }
       break;
     }
     case 'kill': {
@@ -1301,8 +2008,8 @@ function clientHandle(m){
       if(m.victim===myId){
         if(me.inv[0]) dropSlot(0, true); else if(me.inv[1]) dropSlot(1, true);
         me.alive = false; me.hp = 0; me.scoped = 0; me.ads = 0; me.adsK = 0; firing = false; me.reloading = false;
-        $('#dead').textContent = `${k?k.name:'?'} seni ${m.head?'kafadan ':''}vurdu — yeniden doğmayı bekle…`;
-        beep(180,0.4,0.25,'sawtooth');
+        diedAt = now(); killerName = k ? k.name : '?'; killedByHead = m.head;
+        beep(140,0.5,0.22,'sawtooth');
       }
       if(m.killer===myId && m.victim!==myId) beep(m.head?2600:1800,0.1,0.15,'triangle');
       break;
@@ -1312,7 +2019,7 @@ function clientHandle(m){
       if(m.id===myId){
         me.pos.set(...m.p); me.vel.set(0,0,0); me.yaw = m.yaw; me.pitch = 0; me.punch = 0;
         me.hp = 100; me.alive = true; me.crouch = false; me.scoped = 0; me.ads = 0; me.adsK = 0; me.reloading = false; me.spray = 0;
-        resetInventory(); buildVM(); me.nextFire = now()+0.3;
+        resetInventory(); buildVM(); me.nextFire = now()+0.3; spectateId = null;
       } else {
         const rm = RM.get(m.id);
         if(rm){ rm.alive = true; rm.fall = 0; rm.tp.set(...m.p); rm.root.position.set(...m.p); rm.last.set(...m.p); rm.tyaw = rm.yaw = m.yaw; }
@@ -1327,10 +2034,10 @@ function clientHandle(m){
         const s = WEAP[m.w].slot;
         me.inv[s] = {w:m.w, mag:m.mag, res:m.res};
         selectSlot(s, true);
-        beep(600,0.06,0.08,'square');
       }
       break;
     }
+    case 'rtimer': roundEndAt = m.left >= 0 ? now() + m.left : 0; break;
     case 'round':
       setScore(m.score);
       center(m.win ? `${teamName(m.win)} kazandı!` : 'Berabere!', 4000);
@@ -1341,31 +2048,69 @@ function clientHandle(m){
       break;
   }
 }
+let diedAt = 0, killerName = '', killedByHead = false;
 
-// ================= LOBBY / CONNECTION =================
+// ================= MAIN MENU / CONNECTION =================
 const statusEl = $('#status');
 const setStatus = s => statusEl.textContent = s;
 $('#name').value = load('iw_name','');
-function selTeam(t){ myTeam = t; store('iw_team', t); document.querySelectorAll('#lobby [data-team]').forEach(b => b.classList.toggle('sel', b.dataset.team===t)); }
-document.querySelectorAll('#lobby [data-team]').forEach(b => b.onclick = () => selTeam(b.dataset.team));
-selTeam(myTeam);
-const urlCode = new URLSearchParams(location.search).get('oda');
-if(urlCode){ $('#code').value = urlCode; setStatus('Davet linkiyle geldin — adını yaz, takımını seç ve KATIL\'a bas.'); }
-
 function readName(){ myName = cleanName($('#name').value); store('iw_name', myName); }
 function genCode(){ const ch = 'abcdefghjkmnpqrstuvwxyz23456789'; let s=''; for(let i=0;i<5;i++) s += ch[Math.floor(Math.random()*ch.length)]; return s; }
+function showPanel(id){
+  $$('.panel[id^="p-"]').forEach(p => p.classList.toggle('hidden', p.id !== 'p-'+id));
+  $$('.mi').forEach(b => b.classList.toggle('on', b.dataset.p === id));
+}
+$$('.mi').forEach(b => b.onclick = () => { ac(); actx.resume?.(); showPanel(b.dataset.p); clickSnd(); });
+function clickSnd(){ try{ ac(); const o = outNode(null, 0.5, 0.05); nz(o, actx.currentTime, 0.03, 'bandpass', 2600, 3, 0.25, 0.001); }catch(e){} }
+function selTeam(t){ myTeam = t; store('iw_team', t); $$('#menu [data-team]').forEach(b => b.classList.toggle('sel', b.dataset.team===t)); }
+$$('#menu [data-team]').forEach(b => b.onclick = () => { selTeam(b.dataset.team); clickSnd(); });
+selTeam(myTeam);
+// segmented controls + steppers
+function syncSeg(k, v){ $$(`.seg[data-k="${k}"] button`).forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
+$$('.seg').forEach(seg => seg.querySelectorAll('button').forEach(b => b.onclick = () => {
+  const k = seg.dataset.k, v = b.dataset.v; syncSeg(k, v); clickSnd();
+  if(k==='diff'){ SET.diff = v; store('iw_diff', v); }
+  if(k==='q'){ SET.q = v; store('iw_q', v); applyQuality(); }
+}));
+syncSeg('diff', SET.diff); syncSeg('q', SET.q);
+$$('.step').forEach(st => {
+  const k = st.dataset.k, span = st.querySelector('span'), lim = k==='ally' ? [0,5] : [1,6];
+  span.textContent = SET[k];
+  st.querySelectorAll('button').forEach(b => b.onclick = () => { SET[k] = clamp(SET[k] + (+b.dataset.d), lim[0], lim[1]); span.textContent = SET[k]; store('iw_'+k, SET[k]); clickSnd(); });
+});
+function syncSens(){ $$('.sens').forEach(e => e.value = SET.sens); $$('.sensv').forEach(e => e.textContent = SET.sens.toFixed(2)); }
+$$('.sens').forEach(e => e.oninput = () => { SET.sens = parseFloat(e.value); store('iw_sens', SET.sens); syncSens(); });
+syncSens();
+const volEl = $('#vol'); volEl.value = SET.vol; $('#volv').textContent = Math.round(SET.vol*100) + '%';
+volEl.oninput = () => { SET.vol = parseFloat(volEl.value); store('iw_vol', SET.vol); $('#volv').textContent = Math.round(SET.vol*100)+'%'; if(master) master.gain.value = SET.vol; };
+$('#testSnd').onclick = () => { ac(); actx.resume?.(); gunSound('ak47', null); setTimeout(() => gunSound('awp', new V3(10, 1.5, 12)), 450); };
 
-$('#hostBtn').onclick = () => { readName(); ac(); startHost(); };
-$('#joinBtn').onclick = () => { readName(); ac(); const c = $('#code').value.trim().toLowerCase(); if(!c) return setStatus('Oda kodunu yaz.'); startJoin(c); };
+const urlCode = new URLSearchParams(location.search).get('oda');
+if(urlCode){ $('#code').value = urlCode; showPanel('multi'); setStatus('Davet linkiyle geldin — adını yaz, takımını seç ve KATIL\'a bas.'); }
+
+$('#soloBtn').onclick = () => { readName(); ac(); actx.resume?.(); startSolo(); };
+$('#hostBtn').onclick = () => { readName(); ac(); actx.resume?.(); startHost(); };
+$('#joinBtn').onclick = () => { readName(); ac(); actx.resume?.(); const c = $('#code').value.trim().toLowerCase(); if(!c) return setStatus('Oda kodunu yaz.'); startJoin(c); };
 $('#code').addEventListener('keydown', e => { if(e.key==='Enter') $('#joinBtn').click(); });
 
+function startSolo(){
+  solo = true; isHost = true; myId = 'host'; roomCode = '';
+  enterGame();
+  hostHandle('host', {t:'join', name:myName, team:myTeam});
+  const other = myTeam==='T' ? 'CT' : 'T';
+  for(let i=0;i<SET.ally;i++) addBot(myTeam, SET.diff);
+  for(let i=0;i<SET.enemy;i++) addBot(other, SET.diff);
+  setTimeout(lockPointer, 50);
+}
+let connecting = false;
 function startHost(){
+  if(connecting) return;
   if(typeof Peer === 'undefined') return setStatus('PeerJS yüklenemedi — internet bağlantını kontrol et.');
-  setStatus('Oda kuruluyor…');
+  connecting = true; setStatus('Oda kuruluyor…');
   roomCode = genCode();
   peer = new Peer(PREFIX + roomCode, {debug:1});
   peer.on('open', () => {
-    isHost = true; myId = 'host';
+    connecting = false; isHost = true; myId = 'host';
     enterGame();
     hostHandle('host', {t:'join', name:myName, team:myTeam});
   });
@@ -1375,105 +2120,136 @@ function startHost(){
     conn.on('error', () => hostLeave(conn.peer));
   });
   peer.on('error', e => {
-    if(e.type==='unavailable-id' && !inGame){ peer.destroy(); startHost(); }
-    else if(!inGame) setStatus(e.type==='network'||e.type==='server-error' ? 'Bağlantı sunucusuna ulaşılamadı (internet/güvenlik duvarı). Biraz sonra tekrar dene.' : 'Hata: ' + e.type);
+    if(e.type==='unavailable-id' && !inGame){ peer.destroy(); connecting = false; startHost(); }
+    else if(!inGame){ connecting = false; setStatus(e.type==='network'||e.type==='server-error' ? 'Bağlantı sunucusuna ulaşılamadı (internet/güvenlik duvarı). Biraz sonra tekrar dene.' : 'Hata: ' + e.type); }
   });
   peer.on('disconnected', () => { try{ peer.reconnect(); }catch(e){} });
 }
 function startJoin(code){
+  if(connecting) return;
   if(typeof Peer === 'undefined') return setStatus('PeerJS yüklenemedi — internet bağlantını kontrol et.');
-  setStatus('Odaya bağlanılıyor…');
+  connecting = true; setStatus('Odaya bağlanılıyor…');
   roomCode = code;
   peer = new Peer({debug:1});
   peer.on('open', id => {
     myId = id;
     hostConn = peer.connect(PREFIX + roomCode, {reliable:true, serialization:'json'});
-    const to = setTimeout(() => { if(!inGame) setStatus('Bağlanılamadı. Kod doğru mu? Oda sahibi oyunda mı?'); }, 12000);
-    hostConn.on('open', () => { clearTimeout(to); enterGame(); hostConn.send({t:'join', name:myName, team:myTeam}); });
+    const to = setTimeout(() => { if(!inGame){ connecting = false; setStatus('Bağlanılamadı. Kod doğru mu? Oda sahibi oyunda mı?'); } }, 12000);
+    hostConn.on('open', () => { clearTimeout(to); connecting = false; enterGame(); hostConn.send({t:'join', name:myName, team:myTeam}); });
     hostConn.on('data', clientHandle);
     hostConn.on('close', lost);
   });
   peer.on('error', e => {
-    if(e.type==='peer-unavailable') setStatus('Oda bulunamadı. Kodu kontrol et.');
-    else if(!inGame) setStatus('Hata: ' + e.type); else if(e.type!=='network') lost();
+    if(!inGame){ connecting = false; setStatus(e.type==='peer-unavailable' ? 'Oda bulunamadı. Kodu kontrol et.' : 'Hata: ' + e.type); }
+    else if(e.type!=='network') lost();
   });
 }
 function lost(){
   if(!inGame) return;
-  inGame = false; document.exitPointerLock?.();
-  $('#hud').classList.add('hidden'); $('#pause').classList.add('hidden');
-  $('#lobby').classList.remove('hidden');
-  setStatus('Oda sahibiyle bağlantı koptu. Yeni oda kurabilir ya da tekrar katılabilirsin.');
-  for(const id of [...RM.keys()]) removeRemote(id);
-  PI.clear(); clearItems();
+  document.exitPointerLock?.();
+  alert('Oda sahibiyle bağlantı koptu.');
+  location.href = location.pathname;
 }
 
 function inviteLink(){ return location.origin + location.pathname + '?oda=' + roomCode; }
-function updatePauseInfo(){ $('#pcount').textContent = PI.size + ' oyuncu'; }
+function updatePauseInfo(){
+  const n = PI.size, bots = [...PI.values()].filter(p => p.bot).length;
+  $('#pinfo').textContent = solo ? `Tek oyuncu · ${bots} bot · ${({easy:'kolay',normal:'orta',hard:'zor'})[SET.diff]}` : `Oda ${roomCode} · ${n} oyuncu${bots ? ` (${bots} bot)` : ''}`;
+}
 function enterGame(){
+  if(inGame) return;
   inGame = true;
-  $('#lobby').classList.add('hidden'); $('#hud').classList.remove('hidden'); $('#pause').classList.remove('hidden');
-  $('#roomc').textContent = roomCode; $('#invite').value = inviteLink();
-  $('#room').textContent = 'ice_world · oda ' + roomCode;
+  $('#menu').classList.add('hidden'); $('#hud').classList.remove('hidden'); $('#pause').classList.remove('hidden');
+  $('#pinvite').classList.toggle('hidden', solo);
+  $('#pbots').classList.toggle('hidden', !isHost);
+  $('#invite').value = inviteLink();
+  $('#room').textContent = solo ? 'ice_world · tek oyuncu' : 'ice_world · oda ' + roomCode;
   updatePauseInfo();
-  setInterval(() => {
+  clearInterval(tickTimer); clearInterval(hostTimer);
+  tickTimer = setInterval(() => {
     if(!inGame) return;
     send({t:'st', p:[r2(me.pos.x), r2(me.pos.y), r2(me.pos.z)], y:r3(me.yaw), pi:r3(me.pitch), w:curW(), c:me.crouch?1:0});
     if(isHost) hostSnap();
   }, 50);
+  if(isHost) hostTimer = setInterval(hostTick, 33);
 }
 $('#copyBtn').onclick = async () => {
   const inp = $('#invite');
-  try{ await navigator.clipboard.writeText(inp.value); $('#copyBtn').textContent = 'Kopyalandı ✓'; }
-  catch(e){ inp.select(); try{ document.execCommand('copy'); $('#copyBtn').textContent = 'Kopyalandı ✓'; }catch(_){} }
-  setTimeout(() => $('#copyBtn').textContent = 'Kopyala', 1500);
+  try{ await navigator.clipboard.writeText(inp.value); $('#copyBtn').textContent = 'KOPYALANDI ✓'; }
+  catch(e){ inp.select(); try{ document.execCommand('copy'); $('#copyBtn').textContent = 'KOPYALANDI ✓'; }catch(_){} }
+  setTimeout(() => $('#copyBtn').textContent = 'KOPYALA', 1500);
 };
-document.querySelectorAll('[data-sw]').forEach(b => b.onclick = () => send({t:'team', team:b.dataset.sw}));
-const sensEl = $('#sens'); sensEl.value = sens; $('#sensv').textContent = sens.toFixed(2);
-sensEl.oninput = () => { sens = parseFloat(sensEl.value); $('#sensv').textContent = sens.toFixed(2); store('iw_sens', sens); };
+$$('[data-sw]').forEach(b => b.onclick = () => send({t:'team', team:b.dataset.sw}));
+$('#addT').onclick = () => { send({t:'addbot', team:'T'}); setTimeout(updatePauseInfo, 50); };
+$('#addCT').onclick = () => { send({t:'addbot', team:'CT'}); setTimeout(updatePauseInfo, 50); };
+$('#delBots').onclick = () => { send({t:'delbots'}); setTimeout(updatePauseInfo, 50); };
+$('#toMenu').onclick = () => { location.href = location.pathname; };
+let lockFailAt = 0;
 function lockPointer(){
   const el = renderer.domElement;
+  const fail = () => { lockFailAt = now(); $('#playBtn').textContent = 'TEKRAR TIKLA'; setTimeout(() => $('#playBtn').textContent = 'DEVAM ET', 1500); };
   try{
     const p = el.requestPointerLock({unadjustedMovement:true});
-    if(p && p.catch) p.catch(() => { try{ el.requestPointerLock(); }catch(_){} });
-  }catch(e){ try{ el.requestPointerLock(); }catch(_){} }
+    if(p && p.catch) p.catch(() => { try{ const p2 = el.requestPointerLock(); if(p2 && p2.catch) p2.catch(fail); }catch(_){ fail(); } });
+  }catch(e){ try{ el.requestPointerLock(); }catch(_){ fail(); } }
 }
-$('#playBtn').onclick = () => { ac().resume?.(); lockPointer(); };
+$('#playBtn').onclick = () => { ac(); actx.resume?.(); lockPointer(); };
 document.addEventListener('pointerlockchange', () => {
   if(!inGame) return;
   $('#pause').classList.toggle('hidden', isLocked());
   if(isLocked()){ lockedAt = performance.now(); mvHist = [0,0,0,0,0]; }
-  if(!isLocked()){ for(const k in keys) keys[k] = false; firing = false; }
+  else { for(const k in keys) keys[k] = false; firing = false; updatePauseInfo(); }
 });
+document.addEventListener('pointerlockerror', () => { $('#pause').classList.remove('hidden'); });
 
-// lobby backdrop: two characters standing on the ice
+// menu backdrop: two characters standing on the ice
 const showcase = [];
-for(const [team,x,w] of [['T',-1.1,'ak47'],['CT',1.1,'m4a1']]){
+for(const [team,x,z,ry,w] of [['T',0.0,17.4,-0.55,'ak47'],['CT',0.8,16.8,0.15,'m4a1']]){
   const ch = buildCharacter(team, null);
   const rm = {...ch, baseHit:[], team, pid:null};
   attachWeapon(rm, w);
-  ch.root.position.set(x, 0, 19.5); ch.root.rotation.y = Math.PI + (x<0?-0.35:0.35);
+  ch.root.position.set(x, 0, z); ch.root.rotation.y = Math.PI + ry;
+  rm.spine.rotation.x = -0.05;
   scene.add(ch.root); showcase.push(ch.root);
 }
 
 // ================= UPDATE LOOP =================
+let stepDist = 0, wasOnGround = true, fallSpeed = 0;
+function pickSpectate(){
+  const mates = [...RM.values()].filter(r => r.alive && r.team === me.team);
+  const pool = mates.length ? mates : [...RM.values()].filter(r => r.alive);
+  return pool.length ? pool[0].pid : null;
+}
 function updateMe(dt){
   const t = now();
   $('#dead').classList.toggle('hidden', me.alive);
   if(!me.alive){
-    camera.position.set(me.pos.x, me.pos.y + 0.45, me.pos.z);
-    camera.rotation.set(me.pitch*0.5, me.yaw, 0.35);
-    if(camera.fov!==BASE_FOV){ camera.fov = BASE_FOV; camera.updateProjectionMatrix(); }
     vmRoot.visible = false;
+    if(camera.fov!==BASE_FOV){ camera.fov = BASE_FOV; camera.updateProjectionMatrix(); }
+    const srm = spectateId ? RM.get(spectateId) : null;
+    if(t - diedAt > 2.5 && (!srm || !srm.alive)) spectateId = pickSpectate();
+    const s = spectateId ? RM.get(spectateId) : null;
+    if(s && t - diedAt > 2.5){
+      camera.position.set(s.root.position.x, s.root.position.y + (s.crouchK > 0.5 ? CEYE : EYE), s.root.position.z);
+      camera.rotation.set(s.pitch, s.yaw, 0);
+      $('#dead').textContent = `İzleniyor: ${PI.get(s.pid)?.name || ''} — sonraki raunt bekleniyor`;
+    } else {
+      spectateId = null;
+      camera.position.set(me.pos.x, me.pos.y + 0.45, me.pos.z);
+      camera.rotation.set(me.pitch*0.5, me.yaw, 0.35);
+      $('#dead').textContent = `${killerName} seni ${killedByHead ? 'kafadan ' : ''}vurdu`;
+    }
     return;
   }
+  spectateId = null;
   const k = isLocked() ? keys : {};
   if(k.ControlLeft || k.KeyC) me.crouch = true;
   else if(me.crouch && !overlapsAt(me.pos, HGT)) me.crouch = false;
 
   const W = WEAP[curW()];
   let maxS = W.speed * (me.scoped ? 0.55 : me.ads ? 0.8 : 1);
-  if(k.ShiftLeft) maxS *= 0.52;
+  const walking = !!k.ShiftLeft;
+  if(walking) maxS *= 0.52;
   if(me.crouch) maxS *= 0.34;
   const fwd = new V3(-Math.sin(me.yaw),0,-Math.cos(me.yaw)), rt = new V3(Math.cos(me.yaw),0,-Math.sin(me.yaw));
   const wish = new V3().addScaledVector(fwd, (k.KeyW?1:0)-(k.KeyS?1:0)).addScaledVector(rt, (k.KeyD?1:0)-(k.KeyA?1:0));
@@ -1486,9 +2262,15 @@ function updateMe(dt){
     if(k.Space){ v.y = JUMP; }
   } else if(wish.lengthSq()>0) accel(wish, 0.9, 12*maxS*dt);
   v.y -= GRAV*dt;
+  fallSpeed = v.y;
   me.onGround = false;
   moveAxis(0, v.x*dt); moveAxis(2, v.z*dt); moveAxis(1, v.y*dt);
   if(me.pos.y < -20){ me.pos.set(0,4,0); v.set(0,0,0); }
+  // footsteps + landing
+  const hs = Math.hypot(v.x, v.z);
+  if(me.onGround && !wasOnGround && fallSpeed < -6) landSound();
+  wasOnGround = me.onGround;
+  if(me.onGround && !walking && !me.crouch && hs > 3.5){ stepDist += hs*dt; if(stepDist > 2.1){ stepDist = 0; stepSound(null, 0.55); } }
 
   if(me.reloading && t >= me.reloadEnd){
     const a = me.inv[me.slot];
@@ -1513,7 +2295,6 @@ function updateMe(dt){
   camera.updateProjectionMatrix();
 
   vmRoot.visible = !me.scoped;
-  const hs = Math.hypot(v.x, v.z);
   if(me.onGround) bobT += dt * hs * 1.6;
   vmKick *= Math.exp(-dt*18); vmDraw *= Math.exp(-dt*9); vmSlash *= Math.exp(-dt*9);
   const rl = me.reloading ? Math.sin(clamp(1 - (me.reloadEnd - t)/W.reload, 0, 1)*Math.PI) : 0;
@@ -1537,17 +2318,25 @@ function loop(n){
   const dt = Math.min((n-last)/1000, 0.05); last = n;
   for(const s of showcase) s.visible = !inGame;
   if(inGame){ updateMe(dt); updateRemotes(dt); updateHUD(); }
-  else { const tt = n/1000; camera.position.set(Math.sin(tt*0.08)*2.5, 1.7, 23.2); camera.lookAt(0,1.2,19.5); vmRoot.visible = false; }
+  else {
+    const tt = n/1000;
+    if(camera.fov !== 40){ camera.fov = 40; camera.updateProjectionMatrix(); }
+    camera.position.set(Math.sin(tt*0.13)*0.18, 1.35 + Math.sin(tt*0.21)*0.03, 21.7);
+    camera.lookAt(-1.6, 1.0, 17.4); vmRoot.visible = false;
+  }
+  updateListener();
   updateItems(dt); updateFx(dt);
   renderer.clear();
   renderer.render(scene, camera);
   if(inGame && vmRoot.visible){ renderer.clearDepth(); renderer.render(vmScene, vmCam); }
 }
 requestAnimationFrame(loop);
-window.__iw = {clientHandle, me, RM, ITEMS, camera, selectSlot, buildVM, VMCFG, dropSlot, checkPickups, curW};
+$('#loading').classList.add('hidden'); $('#menu').classList.remove('hidden');
+if(!urlCode) showPanel('solo');
+window.__iw = {clientHandle, me, RM, ITEMS, H, PI, camera, selectSlot, buildVM, VMCFG, dropSlot, checkPickups, curW, findPath, gunSound, reloadSound, stepSound, knifeSound, addBot};
 </script>
 <script>
-setTimeout(function(){ if(!window.__iwReady){ var s=document.getElementById('status'); s.textContent='Oyun dosyaları yüklenemedi. Oyunu GitHub Pages adresinden (https://...github.io/...) aç; dosya önizlemesinde çalışmaz.'; } }, 4000);
+setTimeout(function(){ if(!window.__iwReady){ var l=document.getElementById('loading'); l.textContent='Oyun dosyaları yüklenemedi. Oyunu GitHub Pages adresinden aç.'; } }, 6000);
 </script>
 </body>
 </html>
