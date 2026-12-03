@@ -16,6 +16,10 @@ CS 1.6 tarzında, ice_world haritasında oynanan, tarayıcı tabanlı çok oyunc
 3. Arkadaşların linke tıklar, adını yazar ve **KATIL**'a basar.
 4. Her iki takımda en az bir oyuncu olunca raunt sistemi başlar. Bir takımın tüm oyuncuları ölünce raunt biter ve herkes yeniden doğar. Takımlardan biri boşsa ısınma modu çalışır: ölen oyuncu 3 saniye sonra tekrar doğar.
 
+## Silahlar
+
+Herkes bıçak ve tabancayla doğar (T: Glock, CT: USP). Haritanın ortasında, yerde AK-47, M4A1, AWP, MP5, M3 ve Deagle bulunur. Silahlar her raunt başında yerlerine geri gelir. Ölen oyuncunun silahı yere düşer.
+
 ## Kontroller
 
 | Tuş | İşlev |
@@ -24,10 +28,12 @@ CS 1.6 tarzında, ice_world haritasında oynanan, tarayıcı tabanlı çok oyunc
 | Boşluk | Zıpla |
 | Shift | Sessiz yürü |
 | Ctrl / C | Eğil |
-| 1 / 2 / 3 | AK-47 / AWP / Deagle |
+| 1 / 2 / 3 | Ana silah / tabanca / bıçak |
 | Q | Son silah |
-| Sol tık | Ateş |
-| Sağ tık | AWP dürbünü (2 kademe) |
+| G | Elindeki silahı yere at |
+| E | Yerdeki silahla elindekini değiştir (boş slota otomatik alınır) |
+| Sol tık | Ateş / bıçak |
+| Sağ tık | AWP dürbünü (2 kademe) / ağır bıçak darbesi |
 | R | Şarjör değiştir |
 | Tab | Skor tablosu |
 | Esc | Menü (davet linki, takım değiştirme, fare hassasiyeti) |
