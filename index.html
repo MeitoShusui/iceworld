@@ -105,6 +105,9 @@ input[type=range]{width:100%;accent-color:#8fd3ff}
 #reticle.reddot{width:.75vh;height:.75vh;border-radius:50%;background:#ff3b30;box-shadow:0 0 .5vh #ff2a1f,0 0 1.2vh rgba(255,40,30,.6)}
 #reticle.holo{width:4.2vh;height:4.2vh;border-radius:50%;border:.28vh solid rgba(255,60,45,.95);box-shadow:0 0 .6vh rgba(255,40,30,.8),inset 0 0 .6vh rgba(255,40,30,.6)}
 #reticle.holo::after{content:'';position:absolute;left:50%;top:50%;width:.55vh;height:.55vh;border-radius:50%;background:#ff3b30;transform:translate(-50%,-50%);box-shadow:0 0 .5vh #ff2a1f}
+#reticle.acog{width:3.4vh;height:3.4vh}
+#reticle.acog::before{content:'';position:absolute;left:50%;top:0;width:1.7vh;height:1.7vh;border-left:.32vh solid #ff6a2b;border-top:.32vh solid #ff6a2b;transform:translate(-50%,25%) rotate(45deg);filter:drop-shadow(0 0 .35vh rgba(255,90,30,.9))}
+#reticle.acog::after{content:'';position:absolute;left:50%;top:50%;width:.22vh;height:1.7vh;background:#111;transform:translate(-50%,.15vh)}
 #zoom{position:absolute;right:26px;bottom:52px;font-size:13px;color:#ffd76a;text-shadow:0 0 3px #000}
 #hit{position:absolute;left:50%;top:50%;width:26px;height:26px;transform:translate(-50%,-50%) rotate(45deg);opacity:0}
 #hit::before,#hit::after{content:'';position:absolute;background:#fff}
@@ -156,7 +159,7 @@ input[type=range]{width:100%;accent-color:#8fd3ff}
       <button class="mi" data-p="controls"><b>04</b><span>KONTROLLER</span><small>Tuşlar ve ipuçları</small></button>
     </nav>
     <div class="profile"><label>Takma ad</label><input id="name" class="field" maxlength="16" placeholder="Oyuncu"></div>
-    <div class="ver">ICE_WORLD · SÜRÜM 2.0</div>
+    <div class="ver">ICE_WORLD · SÜRÜM 2.1 <span id="assetStat">· gerçek silah paketi yükleniyor…</span></div>
   </div>
 
   <div class="panel hidden" id="p-solo">
@@ -253,6 +256,7 @@ import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 window.__iwReady = true;
 const V3 = THREE.Vector3;
 const $ = s => document.querySelector(s);
@@ -877,6 +881,115 @@ function bakeGun(w){
   }
   return {g:out, grip:src.grip, fore:src.fore, muz:src.muz, sight:src.sight};
 }
+
+// ================= REAL WEAPONS: CC0 models + PBR textures + recorded gunshots (assets/iw_assets.bin, made by build.html) =================
+// Models: JedBorseth/shooter (CC0). Metres, origin = top of the iron sights, barrel along -Z. Markers from each model's JSON.
+const ASSET = {ready:false, err:null, glb:{}, tex:{}, sndRaw:{}, mats:new Map()};
+const MARK = {
+  ak47:  {muz:[0,-0.0412,-0.4129], grip:[0,-0.1305,0.1718], fore:[0,-0.0607,-0.1475], mount:[0,-0.006,0.0424]},
+  m4:    {muz:[0,-0.0628,-0.5899], grip:[0,-0.1445,0.0275], fore:[0,-0.0741,-0.2619], mount:[0,-0.0267,-0.0868]},
+  m40:   {muz:[0,-0.0494,-0.7373], grip:[0,-0.13,0.05],      fore:[0,-0.08,-0.36]},
+  pdw9:  {muz:[0,-0.0799,-0.2891], grip:[0,-0.1968,0.1233], fore:[0,-0.1086,-0.1659], mount:[0,-0.0273,0]},
+  m870:  {muz:[0,-0.0147,-0.6333], grip:[0,-0.1147,0.1601], fore:[0,-0.0658,-0.2752]},
+  pistol:{muz:[0,-0.0143,-0.1783], grip:[0,-0.0833,0.0098], fore:[0,-0.102,0.0217]},
+  knife: {muz:[0,0,-0.24],          grip:[0,0,0]},
+};
+// optic origin (its line of sight) above the mount marker; eye = where the eye looks through it (z, optic space)
+const OPTIC = {reddot:{y:0.02, eye:0.0}, acog:{y:0.028, eye:0.034}};
+const REAL = {
+  ak47:{m:'ak47', optic:'reddot'}, m4a1:{m:'m4', optic:'acog', hide:['RearSight']}, awp:{m:'m40'},
+  mp5:{m:'pdw9', optic:'reddot'}, m3:{m:'m870'},
+  glock:{m:'pistol', tint:0x707070}, usp:{m:'pistol', tint:0xd0d0d0}, deagle:{m:'pistol', s:1.17},
+  knife:{m:'knife'},
+};
+// sight per weapon: real models use their optic or iron sights; procedural fallback keeps WEAP[w].sight
+function sightOf(w){ if(w==='awp' || w==='knife') return null; return ASSET.ready ? (REAL[w].optic || 'iron') : (WEAP[w].sight || null); }
+const ADSZ = {iron:[1.15], reddot:[1.08,1.5], holo:[1.08,1.5], acog:[1.6,2.5]};
+async function gunzipBuf(u8){ return await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }
+async function loadAssets(){
+  if(typeof DecompressionStream === 'undefined') throw new Error('DecompressionStream yok');
+  const r = await fetch('assets/iw_assets.bin');
+  if(!r.ok) throw new Error('HTTP ' + r.status);
+  let buf;
+  const total = +r.headers.get('content-length') || 0, st = document.getElementById('assetStat');
+  if(r.body && r.body.getReader && total){      // read with progress
+    const rd = r.body.getReader(), parts = []; let got = 0;
+    for(;;){ const {done, value} = await rd.read(); if(done) break; parts.push(value); got += value.length;
+      if(st) st.textContent = `· gerçek silah paketi yükleniyor %${Math.min(99, got*100/total|0)}`; }
+    buf = new Uint8Array(got); let o = 0; for(const p of parts){ buf.set(p, o); o += p.length; }
+  } else buf = new Uint8Array(await r.arrayBuffer());
+  if(buf.length < 12 || String.fromCharCode(buf[0],buf[1],buf[2],buf[3]) !== 'IWPK') throw new Error('paket bozuk');
+  const jl = new DataView(buf.buffer).getUint32(8, true), idx = JSON.parse(new TextDecoder().decode(buf.subarray(12, 12+jl))), base = 12 + jl;
+  const F = {}; for(const f of idx.files) F[f.n] = buf.subarray(base + f.o, base + f.o + f.l);
+  const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  const tex = {}, glb = {};
+  await Promise.all(Object.keys(F).filter(n => n.startsWith('t/')).map(async n => {
+    const bmp = await createImageBitmap(new Blob([F[n]], {type:'image/webp'}), {premultiplyAlpha:'none', colorSpaceConversion:'none'});
+    const t = new THREE.Texture(bmp); t.flipY = false; t.anisotropy = aniso;
+    const key = n.slice(2, -5); if(key.endsWith('_a')) t.colorSpace = THREE.SRGBColorSpace;
+    t.needsUpdate = true; tex[key] = t;
+  }));
+  const loader = new GLTFLoader();
+  await Promise.all(Object.keys(F).filter(n => n.startsWith('m/')).map(async n => {
+    const g = await loader.parseAsync(await gunzipBuf(F[n]), '');
+    glb[n.slice(2, -7)] = g.scene;
+  }));
+  for(const k of ['ak47','m4','m40','pdw9','m870','pistol','knife','reddot','acog']) if(!glb[k] || !tex[k+'_a']) throw new Error('eksik: ' + k);
+  ASSET.tex = tex; ASSET.glb = glb;
+  for(const n in F) if(n.startsWith('s/')) ASSET.sndRaw[n.slice(2)] = F[n];
+  ASSET.ready = true;
+}
+function realMat(model, name, tint){
+  const key = model + '|' + name + '|' + (tint || 0);
+  let m = ASSET.mats.get(key); if(m) return m;
+  const T = ASSET.tex;
+  // ORM texture: R = ambient occlusion, G = roughness, B = metalness (same as glTF). No tangents -> flip normalScale.y like GLTFLoader does.
+  const pbr = (k, nrm=true) => new THREE.MeshStandardMaterial({map:T[k+'_a'] || null, normalMap: nrm ? (T[k+'_n'] || null) : null, normalScale:new THREE.Vector2(1,-1),
+    roughnessMap:T[k+'_o'] || null, metalnessMap:T[k+'_o'] || null, aoMap:T[k+'_o'] || null, aoMapIntensity:0.75, metalness:1, roughness:1, envMapIntensity:1.15});
+  if(name === 'Cover') m = pbr('ak47_cover');
+  else if(name === 'Scope') m = pbr('m40_scope');
+  else if(name === 'Cartridge') m = pbr('cartridge', false);
+  else if(name === 'Lens') m = new THREE.MeshStandardMaterial({color:0x061012, metalness:0.9, roughness:0.05});
+  else if(name === 'Glow') m = new THREE.MeshStandardMaterial({color:0x73ff80, emissive:0x4dff59, emissiveIntensity:1.6, roughness:0.3});
+  else m = pbr(model);
+  if(tint) m.color.set(tint);
+  ASSET.mats.set(key, m); return m;
+}
+const V = a => new V3(a[0], a[1], a[2]);
+// mode 'vm' = detailed first-person model with moving parts; 'world' = low-poly model for other players and the ground
+function realGun(w, mode){
+  const R = REAL[w], M = MARK[R.m], s = R.s || 1;
+  const g = new THREE.Group(), inner = new THREE.Group(); g.add(inner); inner.scale.setScalar(s);
+  const root = ASSET.glb[R.m].clone(true); inner.add(root);
+  for(const c of [...root.children]){ const isWorld = c.name === 'World'; if(R.m !== 'knife' && (mode === 'world' ? !isWorld : isWorld)) root.remove(c); }
+  const parts = {};
+  root.traverse(o => {
+    if(o.isMesh){ o.material = realMat(R.m, o.material.name, R.tint); o.castShadow = true; o.userData.shared = true; }
+    if(mode === 'vm' && R.hide && R.hide.includes(o.name)) o.visible = false;
+    if(mode === 'vm' && ['Slide','Bolt','BoltCarrier','ChargingHandle','Pump','Magazine','Trigger','Hammer'].includes(o.name)) parts[o.name] = {o, p:o.position.clone(), q:o.quaternion.clone()};
+  });
+  let sight = w === 'knife' ? null : new V3(0, 0, 0);
+  if(R.optic){
+    const O = OPTIC[R.optic], oc = ASSET.glb[R.optic].clone(true);
+    for(const c of [...oc.children]){ if(mode === 'world' ? c.name !== 'World' : c.name === 'World') oc.remove(c); }
+    oc.traverse(o => { if(o.isMesh){ o.material = realMat(R.optic, 'Weapon'); o.castShadow = true; o.userData.shared = true; } });
+    oc.position.set(M.mount[0], M.mount[1] + O.y, M.mount[2]); inner.add(oc);
+    sight = new V3(M.mount[0], M.mount[1] + O.y, M.mount[2] + O.eye);
+  }
+  const grip = V(M.grip).multiplyScalar(s), fore = M.fore ? V(M.fore).multiplyScalar(s) : null, muz = V(M.muz).multiplyScalar(s);
+  if(sight) sight.multiplyScalar(s);
+  if(mode === 'world' && w !== 'knife'){
+    // line the grip up with where the procedural guns had it, so the existing arm poses still fit
+    const off = new V3(0, -0.05, 0.05).sub(grip);
+    inner.position.add(off); grip.add(off); if(fore) fore.add(off); muz.add(off); if(sight) sight.add(off);
+  }
+  return {g, grip, fore, muz, sight, parts};
+}
+// the model used everywhere: real one when the asset pack is loaded, procedural otherwise
+function gunModel(w, mode){
+  if(ASSET.ready && REAL[w]){ try{ return realGun(w, mode); }catch(e){ console.warn('realGun', w, e); } }
+  const r = mode === 'vm' ? makeGun(w) : bakeGun(w); r.parts = {}; return r;
+}
 function limb(parent, a, b, t, m, ud){
   const len = Math.max(0.02, a.distanceTo(b));
   const mesh = new THREE.Mesh(new RoundedBoxGeometry(t, t, len, 2, t*0.38), m);
@@ -886,7 +999,7 @@ function limb(parent, a, b, t, m, ud){
   if(ud) mesh.userData = ud;
   parent.add(mesh); return mesh;
 }
-function disposeTree(o){ o.traverse(c => { if(c.geometry) c.geometry.dispose(); if(c.isSprite && c.material){ if(c.material.map && c.material.map !== puffTex) c.material.map.dispose(); c.material.dispose(); } }); }
+function disposeTree(o){ o.traverse(c => { if(c.geometry && !c.userData.shared) c.geometry.dispose(); if(c.isSprite && c.material){ if(c.material.map && c.material.map !== puffTex) c.material.map.dispose(); c.material.dispose(); } }); }
 
 // ================= AUDIO (layered gunshots, 3D positional, reverb) =================
 let actx = null, master = null, revIn = null, noiseBuf = null;
@@ -913,7 +1026,35 @@ function ac(){
   const rg = actx.createGain(); rg.gain.value = 0.55; revIn.connect(rg); rg.connect(master);
   noiseBuf = actx.createBuffer(1, actx.sampleRate*2, actx.sampleRate);
   const d = noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i] = Math.random()*2-1;
+  decodeSounds();
   return actx;
+}
+// ---- recorded sounds (The Free Firearm Sound Library, CC0; outdoor tails CC BY 4.0 — see README) ----
+const SB = {};
+let sndDecoding = false;
+function decodeSounds(){
+  if(sndDecoding || !ASSET.ready || !actx) return;
+  sndDecoding = true;
+  for(const [n, u8] of Object.entries(ASSET.sndRaw)){
+    try{ actx.decodeAudioData(u8.slice().buffer).then(b => { SB[n] = b; }, () => { SB[n] = null; }); }catch(e){ SB[n] = null; }
+  }
+}
+// k = gunshot recording, d = distant layers, f = handling sounds
+const SNDMAP = {
+  ak47:{k:'ak47'}, m4a1:{k:'m4'}, awp:{k:'m40'}, mp5:{k:'pdw9'}, m3:{k:'m870'},
+  glock:{k:'bp9', d:'m1911', f:'m1911', rate:1.04}, usp:{k:'m1911'}, deagle:{k:'m1911', rate:0.8, gain:1.25},
+};
+function sbPick(src, kind){
+  const ext = kind === 'snap' ? 'wav' : 'ogg', arr = [];
+  for(let i=1;i<=4;i++){ const b = SB[`${src}/${kind}_${i}.${ext}`]; if(b) arr.push(b); }
+  return arr.length ? arr[Math.random()*arr.length|0] : null;
+}
+const foley = (src, name) => SB[`${src}/foley/${name}.ogg`] || null;
+function playBuf(buf, out, t, gain=1, rate=1){
+  if(!buf) return false;
+  const s = actx.createBufferSource(); s.buffer = buf; s.playbackRate.value = rate;
+  const g = actx.createGain(); g.gain.value = gain; s.connect(g); g.connect(out); s.start(t);
+  return true;
 }
 function setPannerPos(p, v){ if(p.positionX){ p.positionX.value = v.x; p.positionY.value = v.y; p.positionZ.value = v.z; } else p.setPosition(v.x, v.y, v.z); }
 const _f = new V3(), _u = new V3();
@@ -965,7 +1106,7 @@ const GUNSND = {
   usp:   {crack:[.9,.022],  body:[2700,.12,.7],  thump:[150,.09,.6],  mech:.32, wet:.4,  shell:true},
   deagle:{crack:[1.0,.035], body:[1900,.24,1.0], thump:[92,.17,1.0],  mech:.25, wet:.58, shell:true},
 };
-function gunSound(w, pos){
+function synthGunSound(w, pos){
   try{
     ac(); const P = GUNSND[w]; if(!P) return;
     const a = actx, t = a.currentTime + 0.004, out = outNode(pos, 1, P.wet);
@@ -982,11 +1123,62 @@ function gunSound(w, pos){
     if(P.pump) pumpSound(out, t+0.38);
   }catch(e){}
 }
+function gunSound(w, pos){
+  try{
+    ac(); const S = SNDMAP[w];
+    const snap = S && sbPick(S.k, 'snap'), tail = S && sbPick(S.k, 'tail_open');
+    if(!snap || !tail) return synthGunSound(w, pos);
+    const a = actx, rate = (S.rate || 1) * rnd(0.97, 1.03), gain = S.gain || 1, F = S.f || S.k;
+    let t = a.currentTime + 0.004, out;
+    if(!pos){
+      out = outNode(null, 1, 0.05);
+      playBuf(snap, out, t, 0.95*gain, rate); playBuf(tail, out, t, 0.9*gain, rate);
+      if(GUNSND[w] && GUNSND[w].shell){ const n = 1 + (Math.random()*2|0); for(let i=0;i<n;i++) tone(out, t+0.33+i*0.07+Math.random()*0.04, 0.06, rnd(4600,6800), rnd(4200,6000), 0.04, 'triangle'); }
+    } else {
+      const d = camera.position.distanceTo(pos), D = S.d || S.k;
+      t += Math.min(d / 343, 0.35);                        // sound travels ~343 m/s
+      out = outNode(pos, 1, 0.1);
+      const nearG = clamp(1 - (d - 12)/28, 0, 1), farG = clamp((d - 45)/35, 0, 1), midG = clamp(1 - nearG - farG, 0, 1);
+      if(nearG > 0){ playBuf(snap, out, t, 0.95*gain*nearG, rate); playBuf(tail, out, t, 0.9*gain*nearG, rate); }
+      if(midG > 0.02 && !playBuf(sbPick(D, 'mid'), out, t, 1.7*gain*midG, rate)) playBuf(tail, out, t, 0.9*gain*midG, rate);
+      if(farG > 0.02 && !playBuf(sbPick(D, 'far'), out, t, 1.9*gain*farG, rate)) playBuf(tail, out, t, 0.9*gain*farG, rate);
+    }
+    if(w === 'awp'){                                      // bolt cycle
+      const b0 = t + 0.5;
+      if(!(playBuf(foley(F,'bolt_up_1'), out, b0, 0.7) | playBuf(foley(F,'bolt_back_1'), out, b0+0.15, 0.7) | playBuf(foley(F,'bolt_forward_1'), out, b0+0.38, 0.7) | playBuf(foley(F,'bolt_down_1'), out, b0+0.52, 0.7))) boltSound(out, b0);
+    }
+    if(w === 'm3'){                                       // pump
+      if(!(playBuf(foley(F,'pump_back_1'), out, t+0.32, 0.75) | playBuf(foley(F,'pump_forward_1'), out, t+0.5, 0.75))) pumpSound(out, t+0.38);
+    }
+  }catch(e){}
+}
+function dryFire(w){
+  try{ ac(); const S = SNDMAP[w]; const b = S && foley(S.f || S.k, 'dry_1');
+    if(!playBuf(b, outNode(null, 0.8, 0.03), actx.currentTime, 0.8)) beep(900,0.03,0.08,'square'); }catch(e){}
+}
 function boltSound(out,t){ nz(out,t,0.04,'bandpass',1800,4,0.28,0.002); nz(out,t+0.09,0.03,'highpass',3000,2,0.25,0.001); nz(out,t+0.3,0.04,'bandpass',2200,4,0.28,0.002); nz(out,t+0.37,0.025,'highpass',3500,2,0.32,0.001); }
 function pumpSound(out,t){ nz(out,t,0.06,'bandpass',1200,3,0.32,0.004); nz(out,t+0.04,0.02,'highpass',3000,2,0.28,0.001); nz(out,t+0.16,0.06,'bandpass',1500,3,0.32,0.004); nz(out,t+0.21,0.02,'highpass',3500,2,0.38,0.001); }
 function reloadSound(w, dur){
   try{
     ac(); const W = WEAP[w]; if(!W || W.cat==='knife') return;
+    const S = SNDMAP[w], F = S && (S.f || S.k);
+    if(F){
+      const o = outNode(null, 0.85, 0.05), t = actx.currentTime, fb = n => foley(F, n);
+      let ok = false;
+      if(w === 'm3'){
+        const n = Math.max(2, Math.min(6, Math.round(dur/0.55)));
+        for(let i=0;i<n;i++) ok = playBuf(fb(i%2 ? 'shell_in_2' : 'shell_in_1'), o, t + dur*(0.12 + i*0.68/n), 0.8) || ok;
+        ok = playBuf(fb('pump_back_1'), o, t + dur*0.86, 0.75) && playBuf(fb('pump_forward_1'), o, t + dur*0.93, 0.75) && ok;
+      } else if(w === 'awp'){
+        ok = playBuf(fb('bolt_up_1'), o, t + dur*0.04, 0.7) && playBuf(fb('bolt_back_1'), o, t + dur*0.1, 0.7) &&
+             playBuf(fb('mag_out_1'), o, t + dur*0.24, 0.8) && playBuf(fb('mag_in_1'), o, t + dur*0.58, 0.85) &&
+             playBuf(fb('bolt_forward_1'), o, t + dur*0.8, 0.7) && playBuf(fb('bolt_down_1'), o, t + dur*0.88, 0.7);
+      } else {
+        ok = playBuf(fb('mag_out_1'), o, t + dur*0.16, 0.8) && playBuf(fb('mag_in_1'), o, t + dur*0.56, 0.85) &&
+             playBuf(fb(W.cat === 'pistol' ? 'bolt_release_1' : 'charge_1'), o, t + dur*0.8, 0.8);
+      }
+      if(ok) return;
+    }
     const out = outNode(null, 0.8, 0.08), t = actx.currentTime;
     nz(out, t+0.05, 0.02, 'highpass', 3500, 2, 0.25, 0.001);                // mag release
     nz(out, t+dur*0.2, 0.12, 'bandpass', 900, 1.5, 0.18, 0.01);             // mag out
@@ -1105,8 +1297,8 @@ addEventListener('mousedown', e => {
   if(e.button===0) firing = true;
   if(e.button===2){
     if(curW()==='awp' && !me.reloading){ me.scoped = (me.scoped+1)%3; me.rescope = 0; beep(1200,0.03,0.05,'square'); }
-    else if(WEAP[curW()].sight && !me.reloading){ me.ads = (me.ads+1)%3; beep(1000,0.03,0.04,'square'); }
-    else if(curW()==='knife' && now() >= me.nextFire) knifeAttack(true);
+    else if(curW()==='knife'){ if(now() >= me.nextFire) knifeAttack(true); }
+    else { const sg = sightOf(curW()); if(sg && !me.reloading){ me.ads = (me.ads+1) % (ADSZ[sg].length+1); beep(1000,0.03,0.04,'square'); } }
   }
 });
 addEventListener('mouseup', e => { if(e.button===0) firing = false; });
@@ -1165,11 +1357,22 @@ const VMCFG = {
   pistol:{pos:[0.085,-0.085,-0.19],s:0.6, rx:0},
   knife: {pos:[0.1,-0.1,-0.19],   s:0.6,  rx:0.35},
 };
+// real models: origin is the line of sight (not the grip), so they sit a bit higher
+const VMCFG_REAL = {
+  rifle: {pos:[0.16,-0.095,-0.34], s:0.55, rx:0.02, ry:0.08, rz:-0.04},
+  awp:   {pos:[0.16,-0.1,-0.36],   s:0.55, rx:0.02, ry:0.08, rz:-0.04},
+  pistol:{pos:[0.1,-0.07,-0.27],   s:0.6,  rx:0.02, ry:0.06, rz:-0.03},
+  knife: {pos:[0.1,-0.1,-0.19],     s:0.6,  rx:0.35},
+};
+let vmParts = {}, vmShotT = -9, vmIsReal = false;
 function buildVM(){
   while(vmRoot.children.length){ const c = vmRoot.children.pop(); disposeTree(c); }
-  const w = curW(), W = WEAP[w], cfg = VMCFG[W.cat];
-  const {g, grip, fore, muz, sight} = makeGun(w);
-  vmSightPt = sight ? sight.clone().multiplyScalar(cfg.s) : null;
+  const w = curW(), W = WEAP[w];
+  const {g, grip, fore, muz, sight, parts} = gunModel(w, 'vm');
+  vmIsReal = ASSET.ready && !!REAL[w];
+  const cfg = (vmIsReal ? VMCFG_REAL : VMCFG)[W.cat];
+  vmParts = parts || {};
+  vmSightPt = sight && sightOf(w) ? sight.clone().multiplyScalar(cfg.s) : null;
   const holder = new THREE.Group(); holder.scale.setScalar(cfg.s); holder.add(g); vmRoot.add(holder);
   const isT = me.team==='T';
   const sleeve = isT ? SKIN.tJacket : SKIN.ctCloth, glove = SKIN.glove;
@@ -1189,19 +1392,25 @@ function buildVM(){
   limb(holder, P(grip,.055,-.18,.31), P(grip,.1,-.32,.56), .075, sleeve);
   // left hand
   let lh = fore;
+  if(lh && vmIsReal && W.cat==='pistol') lh = P(fore,-.03,0,0);
   if(!lh && W.cat==='pistol') lh = P(grip,-.035,-.005,.0);
   if(lh){
     hand(P(lh,0,-.03,0), -1);
-    limb(holder, P(lh,0,-.04,.02), P(lh,-.13,-.21,.3), .058, isT ? SKIN.skin : glove);
-    limb(holder, P(lh,-.12,-.19,.27), P(lh,-.2,-.31,.5), .075, sleeve);
+    if(vmIsReal && W.cat !== 'pistol'){   // support arm reaches in from the lower left
+      limb(holder, P(lh,0,-.04,.02), P(lh,-.21,-.16,.3), .058, isT ? SKIN.skin : glove);
+      limb(holder, P(lh,-.2,-.155,.28), P(lh,-.34,-.27,.5), .075, sleeve);
+    } else {
+      limb(holder, P(lh,0,-.04,.02), P(lh,-.13,-.21,.3), .058, isT ? SKIN.skin : glove);
+      limb(holder, P(lh,-.12,-.19,.27), P(lh,-.2,-.31,.5), .075, sleeve);
+    }
   }
   if(W.cat!=='knife'){
     vmFlash = new THREE.Sprite(new THREE.SpriteMaterial({map:puffTex, color:0xffd27a, transparent:true, depthWrite:false}));
     vmFlash.scale.set(0.18,0.18,1); vmFlash.position.copy(muz).add(new V3(0,0,-0.03)); vmFlash.visible = false;
-    if(w==='m4a1') vmFlash.scale.set(0.07,0.07,1);
+    if(w==='m4a1' && !vmIsReal) vmFlash.scale.set(0.07,0.07,1);
     holder.add(vmFlash);
   } else vmFlash = null;
-  vmBase.set(...cfg.pos); vmRotBase.set(cfg.rx, 0.03, 0);
+  vmBase.set(...cfg.pos); vmRotBase.set(cfg.rx, cfg.ry ?? 0.03, cfg.rz ?? 0);
 }
 
 // ================= EFFECTS =================
@@ -1238,7 +1447,7 @@ function updateFx(dt){
 const ITEMS = new Map();
 function addItem(it, from){
   const outer = new THREE.Group(), inner = new THREE.Group();
-  const {g} = bakeGun(it.w);
+  const {g} = gunModel(it.w, 'world');
   g.position.set(0, 0, 0.1);
   inner.add(g); inner.rotation.z = Math.PI/2; outer.add(inner);
   outer.rotation.y = it.yaw || 0;
@@ -1332,7 +1541,7 @@ function fire(){
   const t = now(), w = curW(), W = WEAP[w];
   if(W.cat==='knife'){ knifeAttack(false); return; }
   const a = me.inv[me.slot];
-  if(a.mag <= 0){ beep(900,0.03,0.08,'square'); me.nextFire = t+0.25; firing = false; if(a.res>0) startReload(); return; }
+  if(a.mag <= 0){ dryFire(w); me.nextFire = t+0.25; firing = false; if(a.res>0) startReload(); return; }
   a.mag--; me.nextFire = t + W.rate;
   camera.updateMatrixWorld();
   const q = camera.quaternion;
@@ -1369,7 +1578,7 @@ function fire(){
   me.punch += W.recoil + (W.cat==='rifle' && !W.pellets ? Math.min(me.spray,8)*0.003 : 0);
   if(W.cat==='rifle' && me.spray>4) me.yaw += rnd(-1,1)*0.006;
   me.spray = Math.min(me.spray+1, 12);
-  vmKick = 1;
+  vmKick = 1; vmShotT = t;
   if(!W.auto) firing = false;
   if(w==='awp' && me.scoped){ me.rescope = t + W.rate*0.85; me.rescopeLvl = me.scoped; me.scoped = 0; }
   if(a.mag===0 && a.res>0) setTimeout(startReload, 250);
@@ -1415,10 +1624,11 @@ function updateHUD(){
   const gap = 5 + curSpread()*350;
   crossEl.style.setProperty('--g', Math.min(gap,60)+'px');
   crossEl.style.display = (me.scoped || !me.alive || me.adsK > 0.3) ? 'none' : '';
-  const ret = $('#reticle'), showRet = me.alive && me.ads && me.adsK > 0.85 && W.sight;
+  const sg = sightOf(w), ret = $('#reticle'), showRet = me.alive && me.ads && me.adsK > 0.85 && sg && sg !== 'iron';
   ret.style.display = showRet ? 'block' : 'none';
-  if(showRet && ret.className !== W.sight) ret.className = W.sight;
-  $('#zoom').textContent = me.ads ? (me.ads===2 ? '1.5x' : '1x') : (me.scoped ? (me.scoped===2 ? '10x' : '2.5x') : '');
+  if(showRet && ret.className !== sg) ret.className = sg;
+  const az = me.ads && sg && sg !== 'iron' ? (ADSZ[sg][me.ads-1] || 1) : 0;
+  $('#zoom').textContent = az ? (az < 1.12 ? '1x' : (+az.toFixed(1)) + 'x') : (me.scoped ? (me.scoped===2 ? '10x' : '2.5x') : '');
   scopeEl.style.display = me.scoped && me.alive ? 'block' : 'none';
   if(t > hitUntil) hitEl.style.opacity = 0;
   let aT=0, aC=0; for(const p of PI.values()){ if(p.alive){ if(p.team==='T') aT++; else aC++; } }
@@ -1505,7 +1715,7 @@ function attachWeapon(rm, w){
   if(rm.armGroup){ rm.spine.remove(rm.armGroup); disposeTree(rm.armGroup); }
   const W = WEAP[w] || WEAP.knife, isT = rm.team==='T';
   const grp = new THREE.Group(); rm.spine.add(grp); rm.armGroup = grp;
-  const {g, grip, fore} = bakeGun(w);
+  const {g, grip, fore} = gunModel(w, 'world');
   const hp = new V3(...HOLD[W.cat]);
   g.position.copy(hp); grp.add(g);
   const sleeve = isT ? SKIN.tJacket : SKIN.ctCloth, fore_m = isT ? SKIN.skin : SKIN.ctCloth;
@@ -1989,7 +2199,7 @@ function clientHandle(m){
       if(m.w==='knife'){ knifeSound(o, null); break; }
       if(!Array.isArray(m.e)) break;
       const e = new V3(...m.e);
-      tracer(o, e); puff(o, 0xffd27a, m.w==='m4a1'?0.1:0.25, 0.08); puff(e, 0xe8f4ff, 0.25);
+      tracer(o, e); puff(o, 0xffd27a, m.w==='m4a1' && !ASSET.ready ? 0.1 : 0.25, 0.08); puff(e, 0xe8f4ff, 0.25);
       gunSound(m.w, o);
       break;
     }
@@ -2203,15 +2413,25 @@ document.addEventListener('pointerlockchange', () => {
 document.addEventListener('pointerlockerror', () => { $('#pause').classList.remove('hidden'); });
 
 // menu backdrop: two characters standing on the ice
-const showcase = [];
+const showcase = [], showcaseRM = [];
 for(const [team,x,z,ry,w] of [['T',0.0,17.4,-0.55,'ak47'],['CT',0.8,16.8,0.15,'m4a1']]){
   const ch = buildCharacter(team, null);
   const rm = {...ch, baseHit:[], team, pid:null};
-  attachWeapon(rm, w);
+  attachWeapon(rm, w); showcaseRM.push(rm);
   ch.root.position.set(x, 0, z); ch.root.rotation.y = Math.PI + ry;
   rm.spine.rotation.x = -0.05;
   scene.add(ch.root); showcase.push(ch.root);
 }
+// swap every gun in the world to the real models once the asset pack is in
+function onAssetsReady(){
+  decodeSounds();
+  for(const rm of showcaseRM) attachWeapon(rm, rm.w);
+  for(const rm of RM.values()) if(rm.w) attachWeapon(rm, rm.w);
+  for(const o of ITEMS.values()){ const old = o.inner.children[0]; if(old){ o.inner.remove(old); disposeTree(old); } const {g} = gunModel(o.w, 'world'); g.position.set(0, 0, 0.1); o.inner.add(g); }
+  if(inGame && me.alive){ me.ads = 0; me.adsK = 0; buildVM(); }
+}
+loadAssets().then(() => { onAssetsReady(); const st = $('#assetStat'); if(st) st.textContent = '· gerçek silahlar ve sesler hazır'; },
+  e => { ASSET.err = String(e && e.message || e); console.warn('Silah paketi yüklenemedi, yedek modeller kullanılıyor:', e); const st = $('#assetStat'); if(st) st.textContent = '· silah paketi yüklenemedi (yedek modeller)'; });
 
 // ================= UPDATE LOOP =================
 let stepDist = 0, wasOnGround = true, fallSpeed = 0;
@@ -2289,7 +2509,7 @@ function updateMe(dt){
   me.adsK += ((me.ads ? 1 : 0) - me.adsK) * Math.min(1, dt*16);
   let fov;
   if(me.scoped) fov = me.scoped===2 ? 10 : 30;
-  else fov = zoomFov(me.ads===2 ? 1.5 : me.ads===1 ? 1.08 : 1);
+  else { const sg = sightOf(curW()); fov = zoomFov(me.ads && sg ? (ADSZ[sg][me.ads-1] || 1) : 1); }
   if(me.scoped || Math.abs(camera.fov - fov) < 0.05) camera.fov = fov;
   else camera.fov += (fov - camera.fov) * Math.min(1, dt*16);
   camera.updateProjectionMatrix();
@@ -2308,7 +2528,37 @@ function updateMe(dt){
     vmBase.y + (ay - vmBase.y)*adk + Math.abs(Math.cos(bobT))*0.01*bobAmt - rl*0.12 - vmDraw*0.2,
     vmBase.z + (az - vmBase.z)*adk + vmKick*(0.06 - adk*0.04) - sl*0.1);
   vmRoot.rotation.set((vmRotBase.x + vmKick*0.08)*(1-adk) + vmKick*0.02*adk - rl*0.5 - (vmSlashDir===0 ? sl*0.6 : 0),
-                      vmRotBase.y*(1-adk) + sl*0.5*vmSlashDir, rl*0.3 + sl*0.4*vmSlashDir);
+                      vmRotBase.y*(1-adk) + sl*0.5*vmSlashDir, vmRotBase.z*(1-adk) + rl*0.3 + sl*0.4*vmSlashDir);
+  animParts(t, W);
+}
+// moving parts of the real models: slide/bolt carrier recoil, bolt-action and pump cycling, magazine change
+const _q = new THREE.Quaternion(), _ax = new V3();
+function animParts(t, W){
+  const P = vmParts; if(!P || !vmIsReal) return;
+  for(const k in P){ P[k].o.position.copy(P[k].p); P[k].o.quaternion.copy(P[k].q); P[k].o.visible = true; }
+  const ds = t - vmShotT, kick = ds >= 0 && ds < 0.085 ? Math.sin(ds/0.085*Math.PI) : 0;
+  const a = me.inv[me.slot], empty = a && W.cat !== 'knife' && a.mag === 0;
+  const rot = (p, x, y, z, ang) => { _q.setFromAxisAngle(_ax.set(x,y,z), ang); p.o.quaternion.multiply(_q); };
+  if(P.Slide) P.Slide.o.position.z += Math.max(kick, empty && !me.reloading ? 1 : 0) * 0.026;     // slide locks back when empty
+  if(P.Hammer) rot(P.Hammer, 1,0,0, -Math.max(kick, 0) * 0.7);
+  if(P.BoltCarrier && !P.Pump) P.BoltCarrier.o.position.z += kick * 0.045;
+  if(P.ChargingHandle && curW() === 'ak47') P.ChargingHandle.o.position.z += kick * 0.075;  // AK handle rides on the carrier
+  if(P.Trigger && firing && W.cat !== 'knife') rot(P.Trigger, 1,0,0, 0.25);
+  if(P.Pump){                                            // pump-action: back and forward after each shot
+    const c = (ds - 0.3) / 0.42; if(c > 0 && c < 1) P.Pump.o.position.z += Math.sin(c*Math.PI) * 0.085;
+  }
+  if(P.Bolt){                                            // bolt-action: lift, pull, push, lock
+    const c = (ds - 0.45) / 0.72;
+    let lift = 0, pull = 0;
+    if(c > 0 && c < 1){ lift = c < 0.2 ? c/0.2 : c > 0.8 ? (1-c)/0.2 : 1; pull = c < 0.2 ? 0 : c < 0.5 ? (c-0.2)/0.3 : c < 0.8 ? 1-(c-0.5)/0.3 : 0; }
+    if(me.reloading){ const r = clamp(1 - (me.reloadEnd - t)/W.reload, 0, 1); lift = r < 0.08 ? r/0.08 : r > 0.92 ? (1-r)/0.08 : 1; pull = r < 0.08 ? 0 : r < 0.18 ? (r-0.08)/0.1 : r < 0.82 ? 1 : r < 0.9 ? 1-(r-0.82)/0.08 : 0; }
+    rot(P.Bolt, 0,0,1, lift * 1.05); P.Bolt.o.position.z += pull * 0.085;
+  }
+  if(P.Magazine && me.reloading){                        // magazine out, new one in
+    const r = clamp(1 - (me.reloadEnd - t)/W.reload, 0, 1);
+    const d = r < 0.12 ? r/0.12 : r < 0.48 ? 1 : r < 0.66 ? 1 - (r-0.48)/0.18 : 0;
+    P.Magazine.o.position.y -= d * 0.28; P.Magazine.o.visible = d < 0.97;
+  }
 }
 
 function zoomFov(z){ return 2*Math.atan(Math.tan(THREE.MathUtils.degToRad(BASE_FOV/2))/z) * 180/Math.PI; }
@@ -2333,7 +2583,7 @@ function loop(n){
 requestAnimationFrame(loop);
 $('#loading').classList.add('hidden'); $('#menu').classList.remove('hidden');
 if(!urlCode) showPanel('solo');
-window.__iw = {clientHandle, me, RM, ITEMS, H, PI, camera, selectSlot, buildVM, VMCFG, dropSlot, checkPickups, curW, findPath, gunSound, reloadSound, stepSound, knifeSound, addBot};
+window.__iw = {clientHandle, me, RM, ITEMS, H, PI, camera, selectSlot, buildVM, VMCFG, VMCFG_REAL, ASSET, SB, sightOf, vmRoot, gunModel, fire, startReload, get vmSightPt(){ return vmSightPt; }, dropSlot, checkPickups, curW, findPath, gunSound, reloadSound, stepSound, knifeSound, addBot};
 </script>
 <script>
 setTimeout(function(){ if(!window.__iwReady){ var l=document.getElementById('loading'); l.textContent='Oyun dosyaları yüklenemedi. Oyunu GitHub Pages adresinden aç.'; } }, 6000);

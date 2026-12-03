@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>ICE WORLD varlık derleyici</title>
+<style>body{font:14px/1.5 system-ui,sans-serif;background:#0e1620;color:#dfe8f2;margin:24px}pre{background:#000a;padding:10px;max-height:60vh;overflow:auto}</style></head>
+<body>
+<h2>ICE WORLD 1.6 — varlık derleyici</h2>
+<p>Bu sayfa, CC0 silah modellerini, dokularını ve gerçek silah ses kayıtlarını kaynağından indirir, SHA-256 ile doğrular,
+küçültür ve oyunun kullandığı tek dosyaya (<code>assets/iw_assets.bin</code>) paketler. Kaynaklar ve lisanslar README.md içinde.</p>
+<pre id="log"></pre>
+<script>
+// Sources: github.com/JedBorseth/shooter (godot/assets, CC0 — see its godot/assets/CREDITS.md), pinned to one commit.
+const SRC_COMMIT = 'c279f3e0274a850fac9a680760fef269fc106c00';
+const SRC_BASE = 'https://media.githubusercontent.com/media/JedBorseth/shooter/' + SRC_COMMIT + '/godot/assets/';
+const MANIFEST = {"weapons/ak47/ak47.glb":["c297a85aa1cfe7d15536e553ca65eb8d01af3ce07955a7a96215bddd40618b32",1775496],"weapons/m4/m4.glb":["e474a973d04c8dde6c8cbc15c23aa27ec0eb26778d17062c8de01059a9dda6d5",1450172],"weapons/m40/m40.glb":["b15dfaf4e3e51a11e3cf49f3cf2886a991022cc47127af5d85a58800ad032f14",1614412],"weapons/pdw9/pdw9.glb":["768190de2e383bef57c83db707c9b837a4497f794a17b422b3ffc979b391cff8",1149064],"weapons/m870/m870.glb":["2a8568fd3f6c2ba5c68a863012e4816867ff31b55c300579140ecf967ec735b2",1093452],"weapons/pistol/pistol.glb":["18aa2866af7d4295aedada2e8482e103aea1120c7aa297ea59f4a69e152d6196",682764],"weapons/knife/knife.glb":["452965ae33e1dad8eb55ce46029770cb6d029a4487a587476c6e25a15e0e1c92",438372],"weapons/optics/reddot.glb":["61b9777fcb8f3af065e1795400b10429384975902edc108a378ee7d4477744e2",197296],"weapons/optics/acog.glb":["0408dabf0a467d3b4a32fe92a384bb9808882c823a94f6b122db143714bf8873",791120],"weapons/ak47/ak47_albedo.png":["8da063a1008ce779eb9309e768e23b94b2b3c885b42541b8cc016ea4a08d4e63",5535930],"weapons/ak47/ak47_normal.png":["27564d2566eab2945fc43e734bf09307bf2e9dd5ca40b6a95629a0c34e30e680",5308537],"weapons/ak47/ak47_orm.png":["82a83311218bd2bfbe8af0442585fcbe099c57f6be712c94b72bc52b334eaf6b",4022428],"weapons/ak47/ak47_cover_albedo.png":["d99959d6da203fd01e3d9806c3280caca0abf24b2560ea879baee5928be939c8",1884025],"weapons/ak47/ak47_cover_normal.png":["0f4fa4ae5e054a43139f089fce4aeb4e911b2efda7fe7d1a44cc3e395e99eac6",2919275],"weapons/ak47/ak47_cover_orm.png":["64f2c74d9dfa8457b4a4f60a6f2424bfbcaf646145705d3df2ab6abc17289f76",2787023],"weapons/m4/m4_albedo.png":["4b6ac829a3d7c4228f8367154e2054ef48c300fc193a8695beb84b1c155c0ea7",1936033],"weapons/m4/m4_normal.png":["5e8f46a7990cf998253ae0d3c64a676a5e4fcfa1ea69a3a1a9f8c2c130883ced",5149527],"weapons/m4/m4_orm.png":["4d6125da95db6bde27485e99f9752948af3337b1fcbdf8be22bbe26c91b3e384",3459251],"weapons/m40/m40_albedo.png":["232f2a79fe78c8114da82ca072b07f701ca04f4db238da323fc31df92e64d395",1892971],"weapons/m40/m40_normal.png":["ccf5f5ac5259615cfef76e19575a13219acc67197e3a1d334b1655ddf8123dc6",5000744],"weapons/m40/m40_orm.png":["e89874bc5ef1331ef6336a945a674de7aef14c210c3ca090cbf99b92f2be5055",3106858],"weapons/m40/m40_scope_albedo.png":["6600fcfffc65758e7aa19060265511aa47ff8e18acf025dc8f9e3f86e0d784e7",475922],"weapons/m40/m40_scope_normal.png":["e78cac13e6a5c9e21aca92223ed14381858d4c875b08c73d5964da0b51f79eeb",662243],"weapons/m40/m40_scope_orm.png":["3aabfebc5f5340aead4c293871cfb0295f4ed5b9ffe0eb7f7de1e5c2964d6bc3",701180],"weapons/pdw9/pdw9_albedo.png":["e814e77d839bde62e2506e6e4818f43ec5836d5a88634681f03c63812110e067",3912669],"weapons/pdw9/pdw9_normal.png":["1343fd6e55f8d439addc1c8f376085448d662b0e52c662aca8a910e47d2dadd8",4537976],"weapons/pdw9/pdw9_orm.png":["d096033ac94dcd3eb726d1a620c3ada0b7e5def58b3d39a3b099235bdb1eac1f",3391716],"weapons/m870/m870_albedo.png":["483b2d3d5b364e7d55c6541026cfaeb67503e28f2e2c416bc29a4722d178f1b4",1997266],"weapons/m870/m870_normal.png":["04a6123bc1ffe24db63d4e7861d3b44898fe2b092ecc2dceb049433beaa49127",3707429],"weapons/m870/m870_orm.png":["193ab7775d9cbf162360c91e4ddfe413fe48009d0a8614a6699615a70d9901a8",3135279],"weapons/pistol/pistol_albedo.png":["46d7526e60bd81d8e29b5239e26b0f0b6194db0f3996cd5774a5bd6bf61b56e8",4451992],"weapons/pistol/pistol_normal.png":["fc4817ed2b3b8358038e4f69321f75875222d69497d178616fe1cc36d45bd57d",4354419],"weapons/pistol/pistol_orm.png":["147a5af8ed624a9758a1554a9f470c98915f955fd94e4a85256383a25380857b",3700588],"weapons/knife/knife_albedo.png":["a98799f1ceb994afcdbbb6449d8801166a5306da31e2d8cbc810b5aeeb46187d",396133],"weapons/knife/knife_normal.png":["9d9e585386f370a7492ac453bc25a9e98203e09518bbf8a387bdb3769e19a033",961511],"weapons/knife/knife_orm.png":["4ff8a4ea480f969b52a1aff3c644a3cb1173d1d3f86f5808302eb297cab1d95b",594938],"weapons/optics/reddot_albedo.png":["743f77720224c78ad6229975cfbee3bc7eef63afc1c52a62196e63f3c103b326",492865],"weapons/optics/reddot_normal.png":["6ec2353684236863af5ff482ff6eaabebc368fe48e302da4047354a5086b2883",1054876],"weapons/optics/reddot_orm.png":["68c9ea3b76e10ebc320f5e2b1465aef1e702b566e91b8b7d8af17150fc77732f",799848],"weapons/optics/acog_albedo.png":["a066dfd332b200e3f98194d7027c33a5e37c3ac84a19ab843e186802b4bfcc17",582587],"weapons/optics/acog_normal.png":["8eb46f0e7a2de68848e90d08eb1d4f86443ffec3ea5d95f3706e12d7cecd3a08",984828],"weapons/optics/acog_orm.png":["20796397a06d9faaf7c61cd7c5912af0e89f0f04b00d8aa1e1ad628ed86562c0",987595],"weapons/shared/cartridge_albedo.png":["735a081046fc7a3b319c52bd08e32e18fb1e6ec9fb1cc51f7e0969d41a31104e",99826],"weapons/shared/cartridge_orm.png":["8b7d7d7d62f15da8c9526654aeb1f5decc1a6866a9502e847c9f723a426859ac",71243],"audio/weapons/ak47/snap_1.wav":["af43b981423d992fb87b5508b6b0b0dfa5274b51446a9315c5e37571f03ad54b",9644],"audio/weapons/ak47/snap_2.wav":["799f2124c5f59a282c8aac14648ce92ef89a798d6b0286435be7b00e11bbd424",9644],"audio/weapons/ak47/snap_3.wav":["4f7b0736ae1935cfb1f1d54ddc149c1e48336f0a5c4164228f1fdda6315155da",9644],"audio/weapons/ak47/snap_4.wav":["892fe94b1a545850acfb131929e261e5dca56bb42c7d2973ca7c6838af4909de",9644],"audio/weapons/ak47/tail_open_1.ogg":["d12be4b3f8b304d30cf0adedc1c1746ffb71df3a1eff1928b79d7b83b8bb1985",51833],"audio/weapons/ak47/tail_open_2.ogg":["851fdf3e4601d24d84bdb676b3415edeff62ee132df682b60596738712a2137e",52320],"audio/weapons/ak47/tail_open_3.ogg":["1bebbaa039a2da8134a1dd6c6914870c87017a95cf70b2368430b1a2e5b7d582",51471],"audio/weapons/ak47/mid_1.ogg":["5bd211b97c0850ad546e7870533967d60f55fb1574c1b627dd4a92bb6b361fb3",16504],"audio/weapons/ak47/far_1.ogg":["a0e5d471b25b984b86860dd8cb1decd3eeb19215e02019c22cc1604b05fd0c74",16219],"audio/weapons/ak47/mid_2.ogg":["462c6985e6e8f737df631f887c81bed27507e1f35206837214ed45aba46e780c",17262],"audio/weapons/ak47/far_2.ogg":["20a6c54e93166d1406e65b1e7ff2b231290b3f0f2efda1c7045a075aaf300c45",16102],"audio/weapons/ak47/foley/mag_out_1.ogg":["5f8bc2927efe413dbbce351777051a9499f9974461860e2cff57a96a706f4387",8563],"audio/weapons/ak47/foley/mag_in_1.ogg":["f9e67d93102ac070b46dc50d3f8211d05d3d05f5e016ae1d748ef26e0988e5ff",7851],"audio/weapons/ak47/foley/charge_1.ogg":["fcba5b0c7af2d9ee09e85b3a83b9c434058a02f0944acd54b6cb30591338cf60",11774],"audio/weapons/ak47/foley/dry_1.ogg":["cf6f048d8736afea20914b5bc49851ecad5189ec939b9eb13d7bf058dec1fe1e",5956],"audio/weapons/m4/snap_1.wav":["3f2aa27c0108b96e5a6f9828eece9d0bec1d3b3c46bd1c7c50a79884998dfa4f",9644],"audio/weapons/m4/snap_2.wav":["8aad27a3287987ca2d1bf5e5e12b26fa0fa460853e2ed5dafb641c1cf679aa38",9644],"audio/weapons/m4/snap_3.wav":["b41c55352fb16e5dc820c9607c673af625437352abd22faaffc3767be46fa9c8",9644],"audio/weapons/m4/snap_4.wav":["f19acbb7e166eaa97586376f25e7e6294972941dc78720d55d8f04a3a7dddadd",9644],"audio/weapons/m4/tail_open_1.ogg":["a14237164bde4c6742aa2fedaa337aece656a18a2933bd79eef9f8133e1bc78e",50140],"audio/weapons/m4/tail_open_2.ogg":["b8f82c600c6db1ab2659cc1683a19cadea11e001053d0a9ea0a955ab5ce96e5d",50018],"audio/weapons/m4/tail_open_3.ogg":["ff65ded0687d08431370ca25a7e24f35b6b82eae0bd0b04ac4446401e510b6d2",49461],"audio/weapons/m4/mid_1.ogg":["bbced4df69d19c0bb2b7f07a0ffbe98da3f50d15478ae169a026fc5e01ee9856",17701],"audio/weapons/m4/far_1.ogg":["328619a6e6e65eeccda9cb159019ab78271e74cf212898386bcd049d03152e8c",17424],"audio/weapons/m4/mid_2.ogg":["53ca3314067afe484ac0687114cb8568ec0a2e023dda44f9e83339fa7a4ea466",18141],"audio/weapons/m4/far_2.ogg":["af89fa41689315999975fedb15f90cb241d401be7018124a5632116e838c72c0",17876],"audio/weapons/m4/foley/mag_out_1.ogg":["2e93708cd8c28401eb6408be4a539dd272dfb4fac81f6e703bb4ff920041b3f3",14100],"audio/weapons/m4/foley/mag_in_1.ogg":["cd08456c8ef5b057f84735c16a9dded82fa9fe6beadda03f47ddc1f700412cd3",10489],"audio/weapons/m4/foley/charge_1.ogg":["a93768ad8e98e98d2664ca28210dc2ee7127c6ed6e402cf255651b93fe2f93d4",11645],"audio/weapons/m4/foley/dry_1.ogg":["f69cc5d06d9c0c7063547ceb3e56af04cafb8ccd43ec8028f6500d6de7eb8f42",5808],"audio/weapons/m40/snap_1.wav":["83e5b114dcdda2d8dffc40ca057629cf8e1d650dd084caf4be1f5de302564f10",9644],"audio/weapons/m40/snap_2.wav":["250448a5f08c7ee55cd66a111f809c1b7bb5f7177293990ec764312e6f1001a7",9644],"audio/weapons/m40/snap_3.wav":["6f1bf93f4ed0678c767ebc2847322a67b36e331ce842741a5026fd979d69fc7c",9644],"audio/weapons/m40/snap_4.wav":["2ae67bee1b0af61f8794114e836c7cdc4139865b836c25972af1a9a1fce54a05",9644],"audio/weapons/m40/tail_open_1.ogg":["3eb0d2404131d7cc4943c1689effc1051c8c545252bdd7cee33280339d356819",51759],"audio/weapons/m40/tail_open_2.ogg":["2884ddb9ec8743f2058d575fd19977a5b7468bd259248600821ac832444942c1",50815],"audio/weapons/m40/tail_open_3.ogg":["f709c72a826888aa75d2f96401fef6b5146a355c3b2646b127a5d50914a48de0",48938],"audio/weapons/m40/mid_1.ogg":["afc137fa9301d6b3622463ad5b63f6197152b7a8e4343fca3c6f0715ae5f7c14",26198],"audio/weapons/m40/far_1.ogg":["369f7b27b0734c0e7f6e5678bc2cbe8ec8b1939e05efb870b3df2f59a9d83d1f",24958],"audio/weapons/m40/mid_2.ogg":["2f25507d8ea2f3534aab3ce40d5553df1ce9e5fe99e655af847b646f2ce2ee44",28964],"audio/weapons/m40/far_2.ogg":["a658ca430fe61bd77d645ae9a568b1b3f8fd404375347e9c1a69227cc4d73a90",27974],"audio/weapons/m40/foley/bolt_up_1.ogg":["9fda46217c3f435b0d3e0ee3a9d6eff2299c27770683614327764228492bfdd4",6697],"audio/weapons/m40/foley/bolt_back_1.ogg":["5e9bff5a19753f3e5ff4b98583dd03319bb53b020543f8b067c502628166b47d",12655],"audio/weapons/m40/foley/bolt_forward_1.ogg":["fe001797f5fa45da68955ce92e80d7e13b268626b22be4976ec89be5ac6bd6a7",10510],"audio/weapons/m40/foley/bolt_down_1.ogg":["2bd45567d2e8fbd3244e88855b0c29562acc7c6bad63d0ca48f262b0e41f304e",7902],"audio/weapons/m40/foley/mag_out_1.ogg":["60e6ccdcbf43fe37191ed7336fb6b5f098c205b050e2b65f3925c243309d0510",9801],"audio/weapons/m40/foley/mag_in_1.ogg":["25bfa48cc3269fa9262dd6e77dbe2d92c42e58a5556c4beccc516eb81282e9dd",7176],"audio/weapons/m40/foley/dry_1.ogg":["49bb4cf02d08b48af58caef5b64cd962a53f42eb059691c08a382a7ba753be49",5794],"audio/weapons/pdw9/snap_1.wav":["ca5788768c228a0f62f80cebceca9d14abacfa35c59772ea4b115128b688f2f4",9644],"audio/weapons/pdw9/snap_2.wav":["303b7f1562196f9b8765aa5553ccb31f293ee4b6994fe8a0ff063cf7d34c65bb",9644],"audio/weapons/pdw9/snap_3.wav":["96d2c6325db8a6bb0af7320f23b40037e727baada96e45df2a507ac42b29c1c2",9644],"audio/weapons/pdw9/snap_4.wav":["b0eab24436ccdb1a245d3f2e5a47adedb7ea50f43c4cc9acf50b0948ecb44e90",9644],"audio/weapons/pdw9/tail_open_1.ogg":["8b7bcbc9ff207c274fb395eb6447b7d49e5f613cf2109328bf4c74cc805f99ed",50043],"audio/weapons/pdw9/tail_open_2.ogg":["8c2035a594767132d7e55d45bc466e13cd6572565b504005c3407dc705d5acd9",49312],"audio/weapons/pdw9/tail_open_3.ogg":["0f67dd03cbb541b07b46050ccf855996461968a8940f94dc3f2ca93fe6d3eb56",49248],"audio/weapons/pdw9/mid_1.ogg":["5ac372aa58a8feb44a350e3ff2fb21b303dd8735f57bb8d779a9937335ab2dea",14926],"audio/weapons/pdw9/far_1.ogg":["0258f7d20d079f396bcb9fdb3c6e98769856c4bc00ae688067444ebed67d9842",15945],"audio/weapons/pdw9/mid_2.ogg":["417ee759c56785f4f1e514cd39a307b94756dc85c3c8ae99d84dd2273f88126e",14897],"audio/weapons/pdw9/far_2.ogg":["36bd0870b3fa1bd5a8aa2b8249111f06e45a98e1f4cb6533cfc4fba09a0828c0",17931],"audio/weapons/pdw9/foley/mag_out_1.ogg":["4bc0d7f56f52610c3968b88b4d210dac4b2a2517436dc99861af057772ff1f4d",7332],"audio/weapons/pdw9/foley/mag_in_1.ogg":["4cd17fb04759c7e77874991239627c64fa88f7e1166e77b102cfeadcf4bb4f1f",8223],"audio/weapons/pdw9/foley/charge_1.ogg":["b37ccdfe8e38217afe6b1b0e52388f649214eb03b44c1958faa9eec9aace0cda",11149],"audio/weapons/pdw9/foley/dry_1.ogg":["304c450c27a90e9778127e3d3d4d59f12851d09a7642d9499d1a6474301778fa",7087],"audio/weapons/m870/snap_1.wav":["577ad8f03a33be8bc0abc285005371af68743599bf65aaa196a870e6b248b12d",9644],"audio/weapons/m870/snap_2.wav":["e1a6b793a3e3413c4c8553c76284beda79f59f58c01edd3a9b726b46c709aed6",9644],"audio/weapons/m870/snap_3.wav":["44a2ce7fd2f57d6d17c3091e93d7165471a00c68ad89ebf2dd2b79ac81ed6494",9644],"audio/weapons/m870/snap_4.wav":["56d4d7099862c32b954aa6ceeab64234fa9a315f901bfc8c676d2ff3214969d8",9644],"audio/weapons/m870/tail_open_1.ogg":["89a8553e26d1dc46c4b9da1e526679f50f2bd942aaf749531e6111235a2bd902",29019],"audio/weapons/m870/tail_open_2.ogg":["2fad1bb4cafd76b386acc12203d654092a643b1dc1f8362939e6796df2c01f74",47012],"audio/weapons/m870/tail_open_3.ogg":["c85a9599c516db40686d22019598bd30e24c91fd585dfc389681f848e6cf85b8",46763],"audio/weapons/m870/mid_1.ogg":["5e350d7197ea73cfc784bacc945291f6fbb421cf013a06498428e752d99ce7eb",20303],"audio/weapons/m870/far_1.ogg":["09d167500f0e79cc5e2d601b5ca14d8aead9a599500c2bc7b09d068e265ee04c",19354],"audio/weapons/m870/mid_2.ogg":["7a4233492087f7045c500682fa5d91b0b185f97b3baaac474360bd941946852c",22172],"audio/weapons/m870/far_2.ogg":["dca5a2232d8b5126f11ddbb64c5bffdbe58e29b6e1015f2891b32fce08899fcb",20747],"audio/weapons/m870/foley/pump_back_1.ogg":["1f3a03f1a3cee51b535ca7725781992685e3e365062184fb9768610f6bf0b7fe",9947],"audio/weapons/m870/foley/pump_forward_1.ogg":["5ae1ba7b0767e23b5d8c06717e09b82c3929e04b36710a32583cb08ec3ee3500",9101],"audio/weapons/m870/foley/shell_in_1.ogg":["8ab74104e9d37c5ab520491353dc962f284493cf3877d70cfa1dbf23b3b5368c",17068],"audio/weapons/m870/foley/shell_in_2.ogg":["b58b9178fceff6c4aa364b9c075a4f419651b49acb6d44c9f324a24c82383efe",10596],"audio/weapons/m870/foley/dry_1.ogg":["636fc51b35d2dad8f5ad12a7402d9fb0b643a08f94a760238425e680f4358806",6461],"audio/weapons/m1911/snap_1.wav":["e4aa3c7941223193fea5a7c67c888b3c390ab8d6b4902e301bd461e337243b40",9644],"audio/weapons/m1911/snap_2.wav":["48897b4c93533c879d52f0e3b4960f05b5d98e7f30e3f93efc618169d2edfdb8",9644],"audio/weapons/m1911/snap_3.wav":["331fc8476384e8b421d40a04531c0285d7186331a40d750bcd52197f8e7c2785",9644],"audio/weapons/m1911/snap_4.wav":["de1f45d8074f034c3228c50bbf8b2c12b2abe36e7c9c7d0d6b8fa52c40769837",9644],"audio/weapons/m1911/tail_open_1.ogg":["102edb7a3f4c13775cc4d692ce70212217fb142d2716349c9aaa77856f57c973",52826],"audio/weapons/m1911/tail_open_2.ogg":["73ea1436da54dcf7180bf0b0a379b16c48f667c5a35a8c98fdaa82037c6868e6",52320],"audio/weapons/m1911/tail_open_3.ogg":["4846f3d0cb26e3631fdff87b58d87c9bd9244c4fb9105ac3610c1d5f88e6ffec",51868],"audio/weapons/m1911/mid_1.ogg":["ea68457d219fae03a7389cf8a3fc35bdb0849b6581efd92bbd0d7d8dce26f596",16657],"audio/weapons/m1911/far_1.ogg":["84a7b5487c66618750192765f533bed53c129e5ac7f6062e7ed0ead25223b773",15326],"audio/weapons/m1911/mid_2.ogg":["23e54554b703e4c8ea2331b867a094b2badc44a57ab49aff3828d3ec3ea11400",18085],"audio/weapons/m1911/far_2.ogg":["0baf884bf47f67f2f992162d75debafd40627e5db3496d8a1e6b2812311154d9",16397],"audio/weapons/m1911/foley/mag_out_1.ogg":["2cd62da3fe4aaf230f6dd638a9a1449ef51f8192af04d74da0cf34d7af1cb0a7",12973],"audio/weapons/m1911/foley/mag_in_1.ogg":["d5d462083d935e4444d6b1505e7fb850f8491e378d4c025754b2bd57f788385a",7350],"audio/weapons/m1911/foley/bolt_release_1.ogg":["5c9eb52c9dce3ffc7b83d801efab955682a590d7053ebf9470a925bb2a6779ab",6300],"audio/weapons/m1911/foley/dry_1.ogg":["1172bade284f80496fbea4c0ed0bfdd90d08b07e0818242695d72001e65b377c",6050],"audio/weapons/bp9/snap_1.wav":["5043c4e05054349c6040949b8d29d19cdff48da32a55ac41915a9fd6d8f4e354",9644],"audio/weapons/bp9/snap_2.wav":["e6a2a02824f5a6bde38bee9fb2852f94c6e57631d2fad3efdc9f394aebb51899",9644],"audio/weapons/bp9/snap_3.wav":["e88cd7ddbdbab702168d3d70f3d756e57a866fdb726647bf6a35178682f29c20",9644],"audio/weapons/bp9/snap_4.wav":["2a36be978a6bd47a81d7480edd57162c72b91d6e1c720fac26460466d93dbed3",9644],"audio/weapons/bp9/tail_open_1.ogg":["c02b9dcac0bcb214fec0bb172d830d74d8c030f95e8117c5cc327b36b513ff7b",52322],"audio/weapons/bp9/tail_open_2.ogg":["4142a2b4fd9b38bd207e4efd5625c67020d2857701363cf0abbd2977b74edf62",51722],"audio/weapons/bp9/tail_open_3.ogg":["6727628960568f02c0469746eb9dbc4f6e0184e9ed434eb22864ccccd1be4d45",51539]}
+;
+// [source png (without .png), key in pack, size, webp quality]
+const TEX = [];
+const T = (dir, name, key, size, q) => TEX.push(['weapons/'+dir+'/'+name, key, size, q]);
+for(const g of ['ak47','m4','m40','pdw9','m870','pistol']){ T(g, g+'_albedo', g+'_a', 1024, 0.86); T(g, g+'_normal', g+'_n', 1024, 0.9); T(g, g+'_orm', g+'_o', 512, 0.86); }
+T('ak47','ak47_cover_albedo','ak47_cover_a',512,0.86); T('ak47','ak47_cover_normal','ak47_cover_n',512,0.9); T('ak47','ak47_cover_orm','ak47_cover_o',256,0.86);
+T('m40','m40_scope_albedo','m40_scope_a',512,0.86); T('m40','m40_scope_normal','m40_scope_n',512,0.9); T('m40','m40_scope_orm','m40_scope_o',256,0.86);
+T('knife','knife_albedo','knife_a',512,0.86); T('knife','knife_normal','knife_n',512,0.9); T('knife','knife_orm','knife_o',256,0.86);
+for(const o of ['reddot','acog']){ T('optics', o+'_albedo', o+'_a', 512, 0.86); T('optics', o+'_normal', o+'_n', 512, 0.9); T('optics', o+'_orm', o+'_o', 256, 0.86); }
+T('shared','cartridge_albedo','cartridge_a',256,0.86); T('shared','cartridge_orm','cartridge_o',128,0.86);
+// models: [source, key, node names to drop]
+const DROP = ['WorldBody','WorldMagazine','MagazineSpare','RoundsSpare'];
+const MODELS = [['ak47','ak47'],['m4','m4'],['m40','m40'],['pdw9','pdw9'],['m870','m870'],['pistol','pistol'],['knife','knife'],['optics/reddot','reddot'],['optics/acog','acog']]
+  .map(([p,k]) => ['weapons/'+(p.includes('/') ? p : p+'/'+p)+'.glb', k]);
+const SOUNDS = Object.keys(MANIFEST).filter(k => k.startsWith('audio/'));
+
+const logEl = document.getElementById('log');
+const log = s => { logEl.textContent += s + '\n'; logEl.scrollTop = 1e9; };
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join('');
+async function sha256(buf){ return hex(await crypto.subtle.digest('SHA-256', buf)); }
+async function getSrc(rel){
+  const want = MANIFEST[rel]; if(!want) throw new Error('manifest: ' + rel);
+  for(let attempt = 0; attempt < 3; attempt++){
+    try{
+      const r = await fetch(SRC_BASE + rel.split('/').map(encodeURIComponent).join('/'), {cache:'no-store'});
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      const buf = await r.arrayBuffer();
+      if(buf.byteLength !== want[1] || await sha256(buf) !== want[0]) throw new Error('hash mismatch');
+      return buf;
+    }catch(e){ if(attempt === 2) throw new Error(rel + ': ' + e.message); await new Promise(r => setTimeout(r, 1500)); }
+  }
+}
+async function gzip(buf){ return new Uint8Array(await new Response(new Blob([buf]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); }
+
+// ---- texture: resize + WebP ----
+async function texture(buf, size, q){
+  const bmp = await createImageBitmap(new Blob([buf], {type:'image/png'}), {resizeWidth:size, resizeHeight:size, resizeQuality:'high', colorSpaceConversion:'none', premultiplyAlpha:'none'});
+  const c = new OffscreenCanvas(size, size), g = c.getContext('2d');
+  g.drawImage(bmp, 0, 0); bmp.close();
+  const blob = await c.convertToBlob({type:'image/webp', quality:q});
+  if(blob.type !== 'image/webp') throw new Error('WebP encoding is not supported in this browser');
+  return new Uint8Array(await blob.arrayBuffer());
+}
+
+// ---- GLB: drop unused nodes, drop tangents, quantize normals/uvs (KHR_mesh_quantization), 16-bit indices ----
+function parseGLB(buf){
+  const dv = new DataView(buf);
+  if(dv.getUint32(0, true) !== 0x46546C67) throw new Error('not a GLB');
+  const jl = dv.getUint32(12, true);
+  const json = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jl)));
+  const bl = dv.getUint32(20 + jl, true);
+  return {json, bin: new Uint8Array(buf, 28 + jl, bl)};
+}
+const NC = {SCALAR:1, VEC2:2, VEC3:3, VEC4:4};
+function readFloats(json, bin, ai){
+  const a = json.accessors[ai], bv = json.bufferViews[a.bufferView], n = NC[a.type];
+  if(a.componentType !== 5126 || (bv.byteStride && bv.byteStride !== n*4)) throw new Error('unexpected accessor layout');
+  const off = bin.byteOffset + (bv.byteOffset||0) + (a.byteOffset||0);
+  return new Float32Array(bin.buffer.slice(off, off + a.count*n*4));
+}
+function readIndices(json, bin, ai){
+  const a = json.accessors[ai], bv = json.bufferViews[a.bufferView];
+  const off = bin.byteOffset + (bv.byteOffset||0) + (a.byteOffset||0);
+  const src = bin.buffer.slice(off, off + a.count*(a.componentType === 5125 ? 4 : a.componentType === 5123 ? 2 : 1));
+  return a.componentType === 5125 ? new Uint32Array(src) : a.componentType === 5123 ? new Uint16Array(src) : new Uint8Array(src);
+}
+function optimizeGLB(buf){
+  const {json, bin} = parseGLB(buf);
+  const keep = json.nodes.map(n => !DROP.includes(n.name));
+  const nodeMap = new Map(); const nodes = [];
+  json.nodes.forEach((n, i) => { if(keep[i]){ nodeMap.set(i, nodes.length); nodes.push(n); } });
+  for(const n of nodes){ if(n.children){ n.children = n.children.filter(c => keep[c]).map(c => nodeMap.get(c)); if(!n.children.length) delete n.children; } }
+  const scenes = json.scenes.map(s => ({...s, nodes: s.nodes.filter(i => keep[i]).map(i => nodeMap.get(i))}));
+  const meshMap = new Map(); const meshes = [];
+  for(const n of nodes){ if(n.mesh === undefined) continue; if(!meshMap.has(n.mesh)){ meshMap.set(n.mesh, meshes.length); meshes.push(json.meshes[n.mesh]); } n.mesh = meshMap.get(n.mesh); }
+  const chunks = []; let size = 0; const views = [], accessors = [];
+  const push = (bytes, stride, target) => {
+    const pad = (4 - size % 4) % 4; if(pad){ chunks.push(new Uint8Array(pad)); size += pad; }
+    views.push(Object.assign({buffer:0, byteOffset:size, byteLength:bytes.byteLength}, stride ? {byteStride:stride} : {}, target ? {target} : {}));
+    chunks.push(bytes); size += bytes.byteLength; return views.length - 1;
+  };
+  const outMeshes = meshes.map(m => ({...m, primitives: m.primitives.map(p => {
+    const attrs = {};
+    const pos = readFloats(json, bin, p.attributes.POSITION), pa = json.accessors[p.attributes.POSITION];
+    attrs.POSITION = accessors.push({bufferView: push(new Uint8Array(pos.buffer), 12, 34962), componentType:5126, count:pa.count, type:'VEC3', min:pa.min, max:pa.max}) - 1;
+    if(p.attributes.NORMAL !== undefined){
+      const nr = readFloats(json, bin, p.attributes.NORMAL), cnt = nr.length/3, q = new Int8Array(cnt*4);
+      for(let i=0;i<cnt;i++){ let x=nr[i*3], y=nr[i*3+1], z=nr[i*3+2]; const l = Math.hypot(x,y,z) || 1; q[i*4] = Math.round(x/l*127); q[i*4+1] = Math.round(y/l*127); q[i*4+2] = Math.round(z/l*127); }
+      attrs.NORMAL = accessors.push({bufferView: push(new Uint8Array(q.buffer), 4, 34962), componentType:5120, normalized:true, count:cnt, type:'VEC3'}) - 1;
+    }
+    if(p.attributes.TEXCOORD_0 !== undefined){
+      const uv = readFloats(json, bin, p.attributes.TEXCOORD_0), cnt = uv.length/2;
+      let inRange = true; for(const v of uv) if(v < 0 || v > 1){ inRange = false; break; }
+      if(inRange){ const q = new Uint16Array(cnt*2); for(let i=0;i<uv.length;i++) q[i] = Math.round(uv[i]*65535);
+        attrs.TEXCOORD_0 = accessors.push({bufferView: push(new Uint8Array(q.buffer), 4, 34962), componentType:5123, normalized:true, count:cnt, type:'VEC2'}) - 1; }
+      else attrs.TEXCOORD_0 = accessors.push({bufferView: push(new Uint8Array(uv.buffer), 8, 34962), componentType:5126, count:cnt, type:'VEC2'}) - 1;
+    }
+    const out = {attributes: attrs};
+    if(p.material !== undefined) out.material = p.material;
+    if(p.mode !== undefined) out.mode = p.mode;
+    if(p.indices !== undefined){
+      const idx = readIndices(json, bin, p.indices); let max = 0; for(const v of idx) if(v > max) max = v;
+      const arr = max < 65535 ? Uint16Array.from(idx) : Uint32Array.from(idx);
+      out.indices = accessors.push({bufferView: push(new Uint8Array(arr.buffer), 0, 34963), componentType: arr instanceof Uint16Array ? 5123 : 5125, count:arr.length, type:'SCALAR'}) - 1;
+    }
+    return out;
+  })}));
+  const bin2 = new Uint8Array(size); let o = 0; for(const c of chunks){ bin2.set(c, o); o += c.byteLength; }
+  const out = {asset:{version:'2.0', generator:'iceworld build.html'}, extensionsUsed:['KHR_mesh_quantization'], extensionsRequired:['KHR_mesh_quantization'],
+    scene:0, scenes, nodes, meshes:outMeshes, materials:json.materials, accessors, bufferViews:views, buffers:[{byteLength:size}]};
+  let js = new TextEncoder().encode(JSON.stringify(out));
+  const jpad = (4 - js.byteLength % 4) % 4; if(jpad){ const t = new Uint8Array(js.byteLength + jpad).fill(0x20); t.set(js); js = t; }
+  const total = 12 + 8 + js.byteLength + 8 + bin2.byteLength, glb = new Uint8Array(total), dv = new DataView(glb.buffer);
+  dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, total, true);
+  dv.setUint32(12, js.byteLength, true); dv.setUint32(16, 0x4E4F534A, true); glb.set(js, 20);
+  dv.setUint32(20 + js.byteLength, bin2.byteLength, true); dv.setUint32(24 + js.byteLength, 0x004E4942, true); glb.set(bin2, 28 + js.byteLength);
+  return glb;
+}
+
+// ---- pack: 'IWPK' | u32 version | u32 jsonLength | json {files:[{n,o,l}]} | data ----
+function pack(entries){
+  const files = []; let off = 0;
+  for(const [n, d] of entries){ files.push({n, o:off, l:d.byteLength}); off += d.byteLength; }
+  const js = new TextEncoder().encode(JSON.stringify({v:1, src:SRC_COMMIT, files}));
+  const out = new Uint8Array(12 + js.byteLength + off), dv = new DataView(out.buffer);
+  out.set([0x49,0x57,0x50,0x4B]); dv.setUint32(4, 1, true); dv.setUint32(8, js.byteLength, true); out.set(js, 12);
+  let p = 12 + js.byteLength; for(const [, d] of entries){ out.set(d, p); p += d.byteLength; }
+  return out;
+}
+
+async function pool(items, n, fn){ const res = new Array(items.length); let i = 0;
+  await Promise.all(Array.from({length:n}, async () => { while(i < items.length){ const k = i++; res[k] = await fn(items[k], k); } })); return res; }
+
+async function build(){
+  const t0 = performance.now(), entries = [];
+  log('Kaynak: JedBorseth/shooter @ ' + SRC_COMMIT.slice(0,10));
+  const models = await pool(MODELS, 3, async ([src, key]) => { const buf = await getSrc(src); const glb = optimizeGLB(buf); const gz = await gzip(glb);
+    log(`model ${key}: ${(buf.byteLength/1024)|0} KB -> ${(glb.byteLength/1024)|0} KB -> gz ${(gz.byteLength/1024)|0} KB`); return ['m/'+key+'.glb.gz', gz]; });
+  entries.push(...models);
+  const texs = await pool(TEX, 3, async ([src, key, size, q]) => { const buf = await getSrc(src + '.png'); const w = await texture(buf, size, q);
+    log(`doku ${key}: ${size}px ${(w.byteLength/1024)|0} KB`); return ['t/'+key+'.webp', w]; });
+  entries.push(...texs);
+  const snds = await pool(SOUNDS, 6, async (src) => { const buf = await getSrc(src); return ['s/' + src.slice('audio/weapons/'.length), new Uint8Array(buf)]; });
+  log(`ses: ${snds.length} dosya, ${(snds.reduce((a,[,d])=>a+d.byteLength,0)/1024)|0} KB`);
+  entries.push(...snds);
+  const out = pack(entries);
+  const sha = await sha256(out);
+  log(`PAKET: ${(out.byteLength/1024/1024).toFixed(2)} MB, ${entries.length} dosya, sha256 ${sha}, ${((performance.now()-t0)/1000).toFixed(1)} sn`);
+  window.__iwPack = out; window.__iwPackSha = sha;
+  document.title = 'HAZIR ' + sha.slice(0,12);
+  return {size: out.byteLength, files: entries.length, sha};
+}
+window.__iwBuild = build;
+window.__iwToName = async () => {           // hands the pack to the next page of this tab (window.name survives navigation)
+  const b = window.__iwPack; let s = '';
+  for(let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+  window.name = 'IWPACK:' + window.__iwPackSha + ':' + btoa(s);
+  return window.name.length;
+};
+if(new URLSearchParams(location.search).has('auto')) build().catch(e => { log('HATA: ' + e.message); document.title = 'HATA'; });
+</script>
+</body></html>
