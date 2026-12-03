@@ -97,6 +97,19 @@ input[type=range]{width:100%;accent-color:#8fd3ff}
 #cross .b{width:2px;height:7px;left:-1px;top:var(--g)}
 #cross .l{height:2px;width:7px;top:-1px;right:var(--g)}
 #cross .r{height:2px;width:7px;top:-1px;left:var(--g)}
+#cross .c{width:4px;height:4px;left:-2px;top:-2px;border-radius:50%;display:none}
+#cross.dot .c{display:block;width:5px;height:5px;left:-2.5px;top:-2.5px;box-shadow:0 0 0 1px rgba(0,0,0,.75)}
+#cross.dot .t,#cross.dot .b,#cross.dot .l,#cross.dot .r{display:none}
+#acog{position:absolute;inset:0;display:none;pointer-events:none;
+  background:radial-gradient(circle at center,transparent 0,transparent 33vh,rgba(0,0,0,.55) 35vh,#050607 36.5vh,#000 60vh)}
+#acog::before{content:'';position:absolute;left:50%;top:50%;width:73vh;height:73vh;transform:translate(-50%,-50%);border-radius:50%;
+  box-shadow:inset 0 0 6vh rgba(0,0,0,.55),inset 0 0 1.2vh rgba(0,0,0,.8)}
+#acog .dot{position:absolute;left:50%;top:50%;width:.95vh;height:.95vh;border-radius:50%;transform:translate(-50%,-50%);
+  background:#ff3020;box-shadow:0 0 .5vh #ff2a1f,0 0 1.3vh rgba(255,40,30,.7)}
+#acog .h,#acog .v{position:absolute;background:rgba(0,0,0,.85)}
+#acog .h{top:50%;height:.18vh;left:calc(50% - 33vh);right:calc(50% + 4vh)}
+#acog .h.r{left:calc(50% + 4vh);right:calc(50% - 33vh)}
+#acog .v{left:50%;width:.18vh;top:calc(50% + 4vh);bottom:calc(50% - 33vh)}
 #scope{position:absolute;inset:0;display:none;background:radial-gradient(circle at center,transparent 0,transparent 40vh,#000 40.4vh)}
 #scope::before,#scope::after{content:'';position:absolute;background:#000}
 #scope::before{left:0;right:0;top:50%;height:1px}
@@ -159,7 +172,7 @@ input[type=range]{width:100%;accent-color:#8fd3ff}
       <button class="mi" data-p="controls"><b>04</b><span>KONTROLLER</span><small>Tuşlar ve ipuçları</small></button>
     </nav>
     <div class="profile"><label>Takma ad</label><input id="name" class="field" maxlength="16" placeholder="Oyuncu"></div>
-    <div class="ver">ICE_WORLD · SÜRÜM 2.1 <span id="assetStat">· gerçek silah paketi yükleniyor…</span></div>
+    <div class="ver">ICE_WORLD · SÜRÜM 2.2 <span id="assetStat">· gerçek silah paketi yükleniyor…</span></div>
   </div>
 
   <div class="panel hidden" id="p-solo">
@@ -189,6 +202,8 @@ input[type=range]{width:100%;accent-color:#8fd3ff}
     <h2>AYARLAR</h2><div class="sub">Ayarlar bu tarayıcıda saklanır.</div>
     <div class="lbl">Grafik kalitesi</div>
     <div class="seg" data-k="q"><button data-v="low">DÜŞÜK</button><button data-v="mid">ORTA</button><button data-v="high">YÜKSEK</button></div>
+    <div class="lbl">Hedef işareti</div>
+    <div class="seg" data-k="cross"><button data-v="dot">NOKTA</button><button data-v="cross">ARTI</button></div>
     <div class="lbl">Fare hassasiyeti: <b class="sensv"></b></div>
     <input type="range" class="sens" min="0.2" max="3" step="0.05">
     <div class="lbl">Ses seviyesi: <b id="volv"></b></div>
@@ -231,7 +246,8 @@ input[type=range]{width:100%;accent-color:#8fd3ff}
 </div></div>
 
 <div id="hud" class="hidden">
-  <div id="cross"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i></div>
+  <div id="cross"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="c"></i></div>
+  <div id="acog"><i class="h"></i><i class="h r"></i><i class="v"></i><i class="dot"></i></div>
   <div id="scope"></div>
   <div id="reticle"></div>
   <div id="zoom"></div>
@@ -279,6 +295,7 @@ const SET = {
   diff: ['easy','normal','hard'].includes(load('iw_diff','normal')) ? load('iw_diff','normal') : 'normal',
   ally: clamp(parseInt(load('iw_ally','2'))||0, 0, 5),
   enemy: clamp(parseInt(load('iw_enemy','3'))||1, 1, 6),
+  cross: load('iw_cross','dot') === 'cross' ? 'cross' : 'dot',
 };
 if(isNaN(SET.vol)) SET.vol = 0.8;
 
@@ -904,7 +921,7 @@ const REAL = {
 };
 // sight per weapon: real models use their optic or iron sights; procedural fallback keeps WEAP[w].sight
 function sightOf(w){ if(w==='awp' || w==='knife') return null; return ASSET.ready ? (REAL[w].optic || 'iron') : (WEAP[w].sight || null); }
-const ADSZ = {iron:[1.15], reddot:[1.08,1.5], holo:[1.08,1.5], acog:[1.6,2.5]};
+const ADSZ = {iron:[1.15], reddot:[1.08,1.5], holo:[1.08,1.5], acog:[2,4]};
 async function gunzipBuf(u8){ return await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }
 async function loadAssets(){
   if(typeof DecompressionStream === 'undefined') throw new Error('DecompressionStream yok');
@@ -1018,10 +1035,14 @@ function makeIR(sec, decay){
 function ac(){
   if(actx) return actx;
   actx = new (window.AudioContext||window.webkitAudioContext)();
-  const comp = actx.createDynamicsCompressor();
-  comp.threshold.value = -12; comp.knee.value = 10; comp.ratio.value = 5; comp.attack.value = 0.002; comp.release.value = 0.25;
+  // Soft limiter instead of a compressor: a compressor flattened the gunshot's attack (~15 dB), which is what makes a shot sound real.
+  // Untouched below 0.7, rounds peaks off smoothly up to full scale.
+  const lim = actx.createWaveShaper(), pre = actx.createGain(), post = actx.createGain();
+  const n = 4096, cv = new Float32Array(n);
+  for(let i=0;i<n;i++){ const x = (i/(n-1)*2 - 1) * 2, ax = Math.abs(x), y = ax < 0.7 ? ax : 0.7 + 0.3*Math.tanh((ax - 0.7)/0.3); cv[i] = Math.sign(x) * y / 2; }
+  lim.curve = cv; lim.oversample = '2x'; pre.gain.value = 0.5; post.gain.value = 2;
   master = actx.createGain(); master.gain.value = SET.vol;
-  master.connect(comp); comp.connect(actx.destination);
+  master.connect(pre); pre.connect(lim); lim.connect(post); post.connect(actx.destination);
   revIn = actx.createConvolver(); revIn.buffer = makeIR(1.9, 3.2);
   const rg = actx.createGain(); rg.gain.value = 0.55; revIn.connect(rg); rg.connect(master);
   noiseBuf = actx.createBuffer(1, actx.sampleRate*2, actx.sampleRate);
@@ -1123,6 +1144,23 @@ function synthGunSound(w, pos){
     if(P.pump) pumpSound(out, t+0.38);
   }catch(e){}
 }
+// low "body" of the blast: [Hz, seconds, gain] — gives the recordings weight on small speakers
+const PUNCH = {ak47:[105,0.12,0.5], m4a1:[115,0.1,0.42], awp:[72,0.2,0.75], mp5:[140,0.08,0.32], m3:[78,0.18,0.7], glock:[150,0.07,0.3], usp:[130,0.08,0.36], deagle:[92,0.14,0.62]};
+function punch(out, t, w, k){
+  const P = PUNCH[w]; if(!P || k <= 0.01) return;
+  tone(out, t, P[1], P[0], P[0]*0.5, P[2]*k, 'sine');
+  nz(out, t, 0.045, 'lowpass', 900, 0.7, P[2]*0.35*k, 0.0008);
+}
+// automatic fire: each new shot pulls the previous shot's echo down so a burst stays clear instead of piling into a wash
+const TAILS = new Map();
+function tailBus(key, out, t){
+  const g = actx.createGain(); g.connect(out);
+  const prev = TAILS.get(key);
+  if(prev && t - prev.t < 2.7){ const pg = prev.g.gain; pg.cancelScheduledValues(t); pg.setValueAtTime(pg.value, t); pg.linearRampToValueAtTime(0.2, t + 0.07); }
+  TAILS.set(key, {g, t});
+  if(TAILS.size > 40){ for(const [k2, v] of TAILS) if(t - v.t > 3) TAILS.delete(k2); }
+  return g;
+}
 function gunSound(w, pos){
   try{
     ac(); const S = SNDMAP[w];
@@ -1131,30 +1169,33 @@ function gunSound(w, pos){
     const a = actx, rate = (S.rate || 1) * rnd(0.97, 1.03), gain = S.gain || 1, F = S.f || S.k;
     let t = a.currentTime + 0.004, out;
     if(!pos){
-      out = outNode(null, 1, 0.05);
-      playBuf(snap, out, t, 0.95*gain, rate); playBuf(tail, out, t, 0.9*gain, rate);
+      out = outNode(null, 1, 0.16);                        // some reflections off the arena walls
+      playBuf(snap, out, t, 1.0*gain, rate); playBuf(tail, tailBus('me', out, t), t, 0.85*gain, rate);
+      punch(out, t, w, 1);
       if(GUNSND[w] && GUNSND[w].shell){ const n = 1 + (Math.random()*2|0); for(let i=0;i<n;i++) tone(out, t+0.33+i*0.07+Math.random()*0.04, 0.06, rnd(4600,6800), rnd(4200,6000), 0.04, 'triangle'); }
     } else {
       const d = camera.position.distanceTo(pos), D = S.d || S.k;
       t += Math.min(d / 343, 0.35);                        // sound travels ~343 m/s
-      out = outNode(pos, 1, 0.1);
+      out = outNode(pos, 1, 0.14);
+      const tb = tailBus(w + ':' + Math.round(pos.x/3) + ',' + Math.round(pos.z/3), out, t);
       const nearG = clamp(1 - (d - 12)/28, 0, 1), farG = clamp((d - 45)/35, 0, 1), midG = clamp(1 - nearG - farG, 0, 1);
-      if(nearG > 0){ playBuf(snap, out, t, 0.95*gain*nearG, rate); playBuf(tail, out, t, 0.9*gain*nearG, rate); }
-      if(midG > 0.02 && !playBuf(sbPick(D, 'mid'), out, t, 1.7*gain*midG, rate)) playBuf(tail, out, t, 0.9*gain*midG, rate);
-      if(farG > 0.02 && !playBuf(sbPick(D, 'far'), out, t, 1.9*gain*farG, rate)) playBuf(tail, out, t, 0.9*gain*farG, rate);
+      const RG = 1.8 * gain;                               // other players' shots must carry across the map
+      if(nearG > 0){ playBuf(snap, out, t, RG*nearG, rate); playBuf(tail, tb, t, 0.85*RG*nearG, rate); punch(out, t, w, nearG*0.8); }
+      if(midG > 0.02 && !playBuf(sbPick(D, 'mid'), tb, t, 1.7*RG*midG, rate)) playBuf(tail, tb, t, 0.9*RG*midG, rate);
+      if(farG > 0.02 && !playBuf(sbPick(D, 'far'), tb, t, 1.9*RG*farG, rate)) playBuf(tail, tb, t, 0.9*RG*farG, rate);
     }
     if(w === 'awp'){                                      // bolt cycle
       const b0 = t + 0.5;
-      if(!(playBuf(foley(F,'bolt_up_1'), out, b0, 0.7) | playBuf(foley(F,'bolt_back_1'), out, b0+0.15, 0.7) | playBuf(foley(F,'bolt_forward_1'), out, b0+0.38, 0.7) | playBuf(foley(F,'bolt_down_1'), out, b0+0.52, 0.7))) boltSound(out, b0);
+      if(!(playBuf(foley(F,'bolt_up_1'), out, b0, 0.32) | playBuf(foley(F,'bolt_back_1'), out, b0+0.15, 0.32) | playBuf(foley(F,'bolt_forward_1'), out, b0+0.38, 0.32) | playBuf(foley(F,'bolt_down_1'), out, b0+0.52, 0.32))) boltSound(out, b0);
     }
     if(w === 'm3'){                                       // pump
-      if(!(playBuf(foley(F,'pump_back_1'), out, t+0.32, 0.75) | playBuf(foley(F,'pump_forward_1'), out, t+0.5, 0.75))) pumpSound(out, t+0.38);
+      if(!(playBuf(foley(F,'pump_back_1'), out, t+0.32, 0.38) | playBuf(foley(F,'pump_forward_1'), out, t+0.5, 0.38))) pumpSound(out, t+0.38);
     }
   }catch(e){}
 }
 function dryFire(w){
   try{ ac(); const S = SNDMAP[w]; const b = S && foley(S.f || S.k, 'dry_1');
-    if(!playBuf(b, outNode(null, 0.8, 0.03), actx.currentTime, 0.8)) beep(900,0.03,0.08,'square'); }catch(e){}
+    if(!playBuf(b, outNode(null, 0.8, 0.03), actx.currentTime, 0.45)) beep(900,0.03,0.08,'square'); }catch(e){}
 }
 function boltSound(out,t){ nz(out,t,0.04,'bandpass',1800,4,0.28,0.002); nz(out,t+0.09,0.03,'highpass',3000,2,0.25,0.001); nz(out,t+0.3,0.04,'bandpass',2200,4,0.28,0.002); nz(out,t+0.37,0.025,'highpass',3500,2,0.32,0.001); }
 function pumpSound(out,t){ nz(out,t,0.06,'bandpass',1200,3,0.32,0.004); nz(out,t+0.04,0.02,'highpass',3000,2,0.28,0.001); nz(out,t+0.16,0.06,'bandpass',1500,3,0.32,0.004); nz(out,t+0.21,0.02,'highpass',3500,2,0.38,0.001); }
@@ -1163,7 +1204,7 @@ function reloadSound(w, dur){
     ac(); const W = WEAP[w]; if(!W || W.cat==='knife') return;
     const S = SNDMAP[w], F = S && (S.f || S.k);
     if(F){
-      const o = outNode(null, 0.85, 0.05), t = actx.currentTime, fb = n => foley(F, n);
+      const o = outNode(null, 0.6, 0.04), t = actx.currentTime, fb = n => foley(F, n);
       let ok = false;
       if(w === 'm3'){
         const n = Math.max(2, Math.min(6, Math.round(dur/0.55)));
@@ -1585,7 +1626,9 @@ function fire(){
 }
 
 // ================= HUD =================
-const hitEl = $('#hit'), dmgEl = $('#dmgflash'), crossEl = $('#cross'), scopeEl = $('#scope');
+const hitEl = $('#hit'), dmgEl = $('#dmgflash'), crossEl = $('#cross'), scopeEl = $('#scope'), acogEl = $('#acog');
+// ACOG: once fully aimed, look through the scope (the gun is hidden, the scope image fills the view)
+const acogScoped = () => me.alive && me.ads > 0 && me.adsK > 0.9 && sightOf(curW()) === 'acog';
 let hitUntil = 0, centerTimer = null;
 function showHit(head){ hitEl.classList.toggle('hs', !!head); hitEl.style.opacity = 1; hitUntil = now()+0.15; hitSound(head); }
 function center(msg, ms=3000){ $('#center').textContent = msg; clearTimeout(centerTimer); centerTimer = setTimeout(()=>$('#center').textContent='', ms); }
@@ -1624,9 +1667,11 @@ function updateHUD(){
   const gap = 5 + curSpread()*350;
   crossEl.style.setProperty('--g', Math.min(gap,60)+'px');
   crossEl.style.display = (me.scoped || !me.alive || me.adsK > 0.3) ? 'none' : '';
-  const sg = sightOf(w), ret = $('#reticle'), showRet = me.alive && me.ads && me.adsK > 0.85 && sg && sg !== 'iron';
+  const sg = sightOf(w), acogView = acogScoped(), ret = $('#reticle'), showRet = me.alive && me.ads && me.adsK > 0.85 && sg && sg !== 'iron' && !acogView;
+  acogEl.style.display = acogView ? 'block' : 'none';
   ret.style.display = showRet ? 'block' : 'none';
-  if(showRet && ret.className !== sg) ret.className = sg;
+  const rc = sg === 'acog' ? 'reddot' : sg;
+  if(showRet && ret.className !== rc) ret.className = rc;
   const az = me.ads && sg && sg !== 'iron' ? (ADSZ[sg][me.ads-1] || 1) : 0;
   $('#zoom').textContent = az ? (az < 1.12 ? '1x' : (+az.toFixed(1)) + 'x') : (me.scoped ? (me.scoped===2 ? '10x' : '2.5x') : '');
   scopeEl.style.display = me.scoped && me.alive ? 'block' : 'none';
@@ -2281,8 +2326,10 @@ $$('.seg').forEach(seg => seg.querySelectorAll('button').forEach(b => b.onclick 
   const k = seg.dataset.k, v = b.dataset.v; syncSeg(k, v); clickSnd();
   if(k==='diff'){ SET.diff = v; store('iw_diff', v); }
   if(k==='q'){ SET.q = v; store('iw_q', v); applyQuality(); }
+  if(k==='cross'){ SET.cross = v; store('iw_cross', v); applyCross(); }
 }));
-syncSeg('diff', SET.diff); syncSeg('q', SET.q);
+function applyCross(){ $('#cross').classList.toggle('dot', SET.cross === 'dot'); }
+syncSeg('diff', SET.diff); syncSeg('q', SET.q); syncSeg('cross', SET.cross); applyCross();
 $$('.step').forEach(st => {
   const k = st.dataset.k, span = st.querySelector('span'), lim = k==='ally' ? [0,5] : [1,6];
   span.textContent = SET[k];
@@ -2514,7 +2561,7 @@ function updateMe(dt){
   else camera.fov += (fov - camera.fov) * Math.min(1, dt*16);
   camera.updateProjectionMatrix();
 
-  vmRoot.visible = !me.scoped;
+  vmRoot.visible = !me.scoped && !acogScoped();
   if(me.onGround) bobT += dt * hs * 1.6;
   vmKick *= Math.exp(-dt*18); vmDraw *= Math.exp(-dt*9); vmSlash *= Math.exp(-dt*9);
   const rl = me.reloading ? Math.sin(clamp(1 - (me.reloadEnd - t)/W.reload, 0, 1)*Math.PI) : 0;

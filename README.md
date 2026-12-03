@@ -20,7 +20,7 @@ Silahlar gerçek silah modelleridir (PBR dokulu, hareketli parçalı: sürgü, k
 | Oyundaki ad | Model | Nişangah (sağ tık) |
 |---|---|---|
 | AK-47 | AK-47 | Red dot — 1x / 1.5x |
-| M4A1 | M4A1 karabina | ACOG — 1.6x / 2.5x |
+| M4A1 | M4A1 karabina | ACOG dürbün (dürbün görünümü, kırmızı nokta) — 2x / 4x |
 | AWP | M700 tabanlı keskin nişancı tüfeği | Dürbün — 2.5x / 10x |
 | MP5 | MP5 tabanlı hafif makineli | Red dot — 1x / 1.5x |
 | M3 | Remington 870 pompalı | Gez-arpacık |
@@ -48,7 +48,7 @@ Atış sesleri gerçek silah kayıtlarıdır: yakın patlama + açık alan yank�
 
 ## Ayarlar
 
-Ana menüdeki AYARLAR bölümünden grafik kalitesi (düşük/orta/yüksek), fare hassasiyeti ve ses seviyesi ayarlanır. Yavaş bilgisayarlarda DÜŞÜK seçeneği gölgeleri kapatır.
+Ana menüdeki AYARLAR bölümünden grafik kalitesi (düşük/orta/yüksek), hedef işareti (nokta/artı), fare hassasiyeti ve ses seviyesi ayarlanır. Yavaş bilgisayarlarda DÜŞÜK seçeneği gölgeleri kapatır.
 
 ## Bilmen gerekenler
 
